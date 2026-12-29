@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Invisible Machine — Mechanics &amp; Conservation of Energy | Dhaatu International Puppet Fest</title>
+  <style>
+    :root {
+      --bg-parchment: #faf5eb;
+      --bg-card: #fffdf8;
+      --bg-wood-light: #e7c99b;
+      --bg-wood-mid: #c58b4e;
+      --bg-wood-dark: #6b3f1d;
+      --ink-primary: #241811;
+      --ink-secondary: #5c4638;
+      --ink-muted: #8a7364;
+      --accent-vermilion: #c93b2b;
+      --accent-turmeric: #d98a16;
+      --accent-peacock: #116466;
+      --accent-peacock-bright: #1b8a8d;
+      --accent-indigo: #2e4057;
+      --accent-brass: #b88b32;
+      --border-warm: #e4d6c1;
+      --shadow-soft: 0 10px 30px rgba(48, 28, 12, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #fff9ee 0%, var(--bg-parchment) 55%, #f1e6d2 100%);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .exhibit-header {
+      background: linear-gradient(135deg, #2b1810 0%, #442618 60%, #163e40 100%);
+      color: #fdf7ec;
+      padding: 18px 28px;
+      border-bottom: 4px solid var(--accent-turmeric);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-block .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #f3c16a;
+      font-weight: 700;
+    }
+
+    .brand-block h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .brand-block .subtitle {
+      font-size: 0.9rem;
+      color: #e5d8c3;
+      margin-top: 2px;
+    }
+
+    .tagline-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(243, 193, 106, 0.4);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: #ffe3ad;
+      text-transform: uppercase;
+    }
+
+    /* Navigation Tabs */
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 28px;
+      background: #f3eadb;
+      border-bottom: 1px solid var(--border-warm);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid #d7c5ab;
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #efe3cf;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent-peacock);
+      color: var(--accent-peacock);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-peacock);
+      color: #ffffff;
+      border-color: var(--accent-peacock);
+      box-shadow: 0 4px 12px rgba(17, 100, 102, 0.24);
+    }
+
+    .nav-btn.active .num {
+      background: #f3c16a;
+      color: #241811;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(340px, 0.95fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    /* Stage Canvas Panel */
+    .stage-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbf6ec;
+    }
+
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #239b56;
+      box-shadow: 0 0 0 4px rgba(35, 155, 86, 0.18);
+    }
+
+    .stage-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #d4c0a3;
+      background: #fff;
+      color: var(--ink-primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f7efe1;
+    }
+
+    .btn-primary {
+      background: var(--accent-vermilion);
+      border-color: var(--accent-vermilion);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #ad2f20;
+    }
+
+    .btn-teal {
+      background: var(--accent-peacock);
+      border-color: var(--accent-peacock);
+      color: #fff;
+    }
+
+    .btn-teal:hover {
+      background: #0d4f51;
+    }
+
+    .btn.toggled {
+      background: #2e4057;
+      color: #fff;
+      border-color: #2e4057;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf9 0%, #f7efe0 100%);
+    }
+
+    #machineCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #machineCanvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      background: rgba(36, 24, 17, 0.82);
+      color: #fdf6e9;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Telemetry Strip under Canvas */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border-warm);
+      background: #faf3e6;
+    }
+
+    @media (max-width: 640px) {
+      .telemetry-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      padding: 10px 14px;
+      border-right: 1px solid var(--border-warm);
+    }
+
+    .metric-box:last-child {
+      border-right: none;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .metric-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* Right Control & Discovery Panel */
+    .panel-body {
+      padding: 18px 20px;
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-intro {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-warm);
+    }
+
+    .section-intro h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.2rem;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    .section-intro p {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Controls */
+    .control-group {
+      background: #fbf7ef;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .control-row {
+      margin-bottom: 12px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .control-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-peacock);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-peacock);
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid #d5c3a7;
+      background: #fff;
+      color: var(--ink-secondary);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active-attract {
+      background: #116466;
+      color: #fff;
+      border-color: #116466;
+    }
+
+    .seg-btn.active-repel {
+      background: #c93b2b;
+      color: #fff;
+      border-color: #c93b2b;
+    }
+
+    .seg-btn.active-off {
+      background: #5c4638;
+      color: #fff;
+      border-color: #5c4638;
+    }
+
+    /* Part Explorer Chips (Section 1) */
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .part-chip {
+      text-align: left;
+      padding: 9px 11px;
+      border: 1px solid var(--border-warm);
+      background: #fff;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .part-chip:hover {
+      border-color: var(--accent-turmeric);
+      background: #fffaf0;
+    }
+
+    .part-chip.selected {
+      border-color: var(--accent-peacock);
+      background: #ebf6f6;
+      box-shadow: 0 0 0 2px rgba(17, 100, 102, 0.15);
+    }
+
+    .part-chip .pname {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .part-chip .prole {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .inspector-box {
+      background: #fff8eb;
+      border-left: 4px solid var(--accent-turmeric);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+
+    .inspector-box h4 {
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+    }
+
+    /* Energy Visualization (Section 5) */
+    .energy-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ebar-row {
+      display: grid;
+      grid-template-columns: 125px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .ebar-track {
+      height: 12px;
+      background: #ede3d2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ebar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+
+    .energy-chart-wrap {
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+
+    #energyChart {
+      width: 100%;
+      height: 140px;
+      display: block;
+    }
+
+    .callout-note {
+      background: #eef6f6;
+      border: 1px solid #c3dfdf;
+      color: #164849;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+    }
+
+    /* Visitor Discovery Challenges */
+    .challenges-card {
+      margin-top: 20px;
+      grid-column: 1 / -1;
+    }
+
+    .challenges-header {
+      padding: 14px 20px;
+      background: linear-gradient(90deg, #faf2e3 0%, #f3e6cf 100%);
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .challenges-header h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.1rem;
+    }
+
+    .challenge-grid {
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .challenge-item {
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fffdf9;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .challenge-item.solved {
+      border-color: #239b56;
+      background: #f2fbf5;
+    }
+
+    .challenge-q {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .challenge-a {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .challenge-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .challenge-item.solved .challenge-status {
+      color: #1d7f46;
+    }
+
+    .footer-note {
+      text-align: center;
+      padding: 14px 20px 28px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="exhibit-header">
+    <div class="brand-block">
+      <div class="eyebrow">Dhaatu International Puppet Fest • Interactive Science Exhibit</div>
+      <h1>THE INVISIBLE MACHINE</h1>
+      <div class="subtitle">Mechanics &amp; Conservation of Energy — Channapatna Wooden Peacock Simulation</div>
+    </div>
+    <div class="tagline-pill">Observe the Motion • Discover the Force • Follow the Energy</div>
+  </header>
+
+  <nav class="section-nav" aria-label="Exhibit Sections">
+    <button class="nav-btn active" data-section="machine"><span class="num">1</span> The Machine</button>
+    <button class="nav-btn" data-section="motion"><span class="num">2</span> The Motion</button>
+    <button class="nav-btn" data-section="force"><span class="num">3</span> The Invisible Force</button>
+    <button class="nav-btn" data-section="mechanism"><span class="num">4</span> The Mechanism</button>
+    <button class="nav-btn" data-section="energy"><span class="num">5</span> Follow the Energy</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- Left: Interactive Physical Mechanism Stage -->
+    <section class="card">
+      <div class="stage-header">
+        <div class="stage-title-group">
+          <span class="live-dot" id="simDot"></span>
+          <h2>Interactive Mechanism Stage</h2>
+        </div>
+        <div class="stage-actions">
+          <button class="btn" id="btnOverlay" title="Show force vectors, field lines, and pivots">X-Ray Overlay: ON</button>
+          <button class="btn" id="btnPause">Pause</button>
+          <button class="btn btn-primary" id="btnImpulse">Release Pendulum (35°)</button>
+          <button class="btn" id="btnReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="machineCanvas" width="820" height="540"></canvas>
+        <div class="canvas-hint">Tip: Drag the pendulum bob below the wooden platform and release to power the peacock!</div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="metric-box">
+          <div class="metric-label">Pendulum Angle</div>
+          <div class="metric-value" id="telPendAngle">0.0°</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Head / Neck Lift</div>
+          <div class="metric-value" id="telHeadAngle">0.0°</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Tail Fan Spread</div>
+          <div class="metric-value" id="telTailAngle">0.0°</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Total Energy</div>
+          <div class="metric-value" id="telTotalEnergy">0.00 J</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Five-Section Guided Experimentation Panel -->
+    <aside class="card">
+      <div class="panel-body">
+
+        <!-- SECTION 1: THE MACHINE -->
+        <div class="section-view active" id="sec-machine">
+          <div class="section-intro">
+            <h3>1. The Machine</h3>
+            <p>Click any component below to highlight it on the Channapatna peacock mechanism and see how forces flow without direct contact.</p>
+          </div>
+
+          <div class="parts-grid" id="partsGrid">
+            <button class="part-chip selected" data-part="pendulum">
+              <span class="pname">Pendulum &amp; Bob</span>
+              <span class="prole">Energy Input</span>
+            </button>
+            <button class="part-chip" data-part="airgap">
+              <span class="pname">Magnetic Air Gap</span>
+              <span class="prole">Non-Contact Coupling</span>
+            </button>
+            <button class="part-chip" data-part="headFollower">
+              <span class="pname">Head Follower &amp; Lever</span>
+              <span class="prole">Attraction / Pivot</span>
+            </button>
+            <button class="part-chip" data-part="tailFollower">
+              <span class="pname">Tail Follower &amp; Lever</span>
+              <span class="prole">Repulsion / Pivot</span>
+            </button>
+            <button class="part-chip" data-part="springs">
+              <span class="pname">Return Springs &amp; Stops</span>
+              <span class="prole">Regulation &amp; Restoring</span>
+            </button>
+            <button class="part-chip" data-part="linkages">
+              <span class="pname">Connecting Rods</span>
+              <span class="prole">Motion Transmission</span>
+            </button>
+          </div>
+
+          <div class="inspector-box" id="partInspector">
+            <h4>Pendulum &amp; Bob (Energy Input)</h4>
+            <p>Suspended beneath the wooden platform, the pendulum stores gravitational potential energy when you lift it. Releasing it converts height into motion, swinging its magnet past the followers above.</p>
+          </div>
+        </div>
+
+        <!-- SECTION 2: THE MOTION -->
+        <div class="section-view" id="sec-motion">
+          <div class="section-intro">
+            <h3>2. The Motion</h3>
+            <p>Investigate how pendulum length, release angle, and friction shape the oscillation that drives the puppet.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <div class="control-label">
+                <span>Initial Release Angle (θ₀)</span>
+                <span class="control-val" id="valReleaseAngle">35°</span>
+              </div>
+              <input type="range" id="rngReleaseAngle" min="-55" max="55" value="35" step="1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Pendulum Length (L)</span>
+                <span class="control-val" id="valLength">1.00 m</span>
+              </div>
+              <input type="range" id="rngLength" min="0.65" max="1.35" value="1.00" step="0.05" />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Pendulum Mass (m)</span>
+                <span class="control-val" id="valMass">1.2 kg</span>
+              </div>
+              <input type="range" id="rngMass" min="0.5" max="2.5" value="1.2" step="0.1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Air &amp; Pivot Damping</span>
+                <span class="control-val" id="valDamping">Real World</span>
+              </div>
+              <input type="range" id="rngDamping" min="0" max="0.12" value="0.03" step="0.005" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="btnLaunchFromMotion" style="width:100%; padding:10px;">
+            Lift &amp; Release Pendulum at Selected Angle
+          </button>
+        </div>
+
+        <!-- SECTION 3: THE INVISIBLE FORCE -->
+        <div class="section-view" id="sec-force">
+          <div class="section-intro">
+            <h3>3. The Invisible Force</h3>
+            <p>Switch magnetic poles between attraction and repulsion, or widen the air gap to see how non-contact forces weaken with distance.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <div class="control-label"><span>Head Follower Magnet (Left)</span></div>
+              <div class="segmented" id="segHeadMode">
+                <button class="seg-btn active-attract" data-mode="attract">Attract (N-S)</button>
+                <button class="seg-btn" data-mode="repel">Repel (N-N)</button>
+                <button class="seg-btn" data-mode="off">Off</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-label"><span>Tail Follower Magnet (Right)</span></div>
+              <div class="segmented" id="segTailMode">
+                <button class="seg-btn" data-mode="attract">Attract (N-S)</button>
+                <button class="seg-btn active-repel" data-mode="repel">Repel (N-N)</button>
+                <button class="seg-btn" data-mode="off">Off</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <div class="control-label">
+                <span>Air Gap Separation</span>
+                <span class="control-val" id="valAirGap">28 mm</span>
+              </div>
+              <input type="range" id="rngAirGap" min="16" max="58" value="28" step="1" />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Magnet Strength</span>
+                <span class="control-val" id="valMagStrength">1.0×</span>
+              </div>
+              <input type="range" id="rngMagStrength" min="0.2" max="2.0" value="1.0" step="0.1" />
+            </div>
+          </div>
+
+          <div class="callout-note">
+            Notice: When you flip poles from <strong>Attract</strong> to <strong>Repel</strong>, the follower lever pushes away instead of pulling in, reversing the timing of the peacock's nod and tail fan!
+          </div>
+        </div>
+
+        <!-- SECTION 4: THE MECHANISM -->
+        <div class="section-view" id="sec-mechanism">
+          <div class="section-intro">
+            <h3>4. The Mechanism</h3>
+            <p>Adjust lever geometry, return spring stiffness, and joint friction to tune how magnetic torque moves the head and tail.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <div class="control-label">
+                <span>Lever Arm Leverage</span>
+                <span class="control-val" id="valLeverage">1.00×</span>
+              </div>
+              <input type="range" id="rngLeverage" min="0.6" max="1.5" value="1.0" step="0.05" />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Return Spring Stiffness (k)</span>
+                <span class="control-val" id="valSpring">Medium</span>
+              </div>
+              <input type="range" id="rngSpring" min="1.5" max="9.0" value="4.2" step="0.3" />
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Output Load &amp; Joint Friction</span>
+                <span class="control-val" id="valJointFriction">0.12</span>
+              </div>
+              <input type="range" id="rngJointFriction" min="0.02" max="0.45" value="0.12" step="0.02" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row" style="margin-bottom:4px;">
+              <div class="control-label">
+                <span>Head Lever Torque (τ₁)</span>
+                <span class="control-val" id="valHeadTorque">0.00 N·m</span>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="control-label">
+                <span>Tail Lever Torque (τ₂)</span>
+                <span class="control-val" id="valTailTorque">0.00 N·m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 5: FOLLOW THE ENERGY -->
+        <div class="section-view" id="sec-energy">
+          <div class="section-intro">
+            <h3>5. Follow the Energy</h3>
+            <p>Magnets do not create energy. Watch the initial energy you supply transform between gravity, motion, springs, and heat.</p>
+          </div>
+
+          <div class="energy-bars">
+            <div class="ebar-row">
+              <span>Gravitational (E<sub>g</sub>)</span>
+              <div class="ebar-track"><div class="ebar-fill" id="barEg" style="background:#d98a16;"></div></div>
+              <span class="control-val" id="txtEg">0.00 J</span>
+            </div>
+            <div class="ebar-row">
+              <span>Kinetic (E<sub>k</sub>)</span>
+              <div class="ebar-track"><div class="ebar-fill" id="barEk" style="background:#116466;"></div></div>
+              <span class="control-val" id="txtEk">0.00 J</span>
+            </div>
+            <div class="ebar-row">
+              <span>Elastic Springs (E<sub>s</sub>)</span>
+              <div class="ebar-track"><div class="ebar-fill" id="barEs" style="background:#2e4057;"></div></div>
+              <span class="control-val" id="txtEs">0.00 J</span>
+            </div>
+            <div class="ebar-row">
+              <span>Dissipated Loss</span>
+              <div class="ebar-track"><div class="ebar-fill" id="barLoss" style="background:#c93b2b;"></div></div>
+              <span class="control-val" id="txtLoss">0.00 J</span>
+            </div>
+          </div>
+
+          <div class="energy-chart-wrap">
+            <canvas id="energyChart" width="420" height="140"></canvas>
+          </div>
+
+          <div class="callout-note">
+            <strong>Conservation Check:</strong> E<sub>g</sub> + E<sub>k</sub> + E<sub>s</sub> + E<sub>loss</sub> remains equal to the initial energy you put into the pendulum!
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Bottom: Visitor Discovery Challenges -->
+    <section class="card challenges-card">
+      <div class="challenges-header">
+        <div>
+          <h3>Visitor Discovery Challenges</h3>
+          <span style="font-size:0.84rem; color:var(--ink-secondary);">Experiment with the machine above to unlock each physics insight.</span>
+        </div>
+        <div class="control-val" id="challengeProgress">0 / 5 Discovered</div>
+      </div>
+
+      <div class="challenge-grid">
+        <div class="challenge-item" id="chal-nocontact">
+          <div class="challenge-q">1. Can you move the peacock without touching its head or tail?</div>
+          <div class="challenge-a">Drag or release the pendulum so magnetic forces act across the air gap.</div>
+          <div class="challenge-status">Pending — Release the pendulum</div>
+        </div>
+        <div class="challenge-item" id="chal-poles">
+          <div class="challenge-q">2. What happens when magnetic poles are reversed?</div>
+          <div class="challenge-a">Switch a follower between Attract and Repel in Section 3.</div>
+          <div class="challenge-status">Pending — Flip a magnet pole</div>
+        </div>
+        <div class="challenge-item" id="chal-distance">
+          <div class="challenge-q">3. Does magnet distance affect the movement?</div>
+          <div class="challenge-a">Adjust the Air Gap slider and watch how quickly force drops off.</div>
+          <div class="challenge-status">Pending — Change air gap</div>
+        </div>
+        <div class="challenge-item" id="chal-stop">
+          <div class="challenge-q">4. Why does the pendulum eventually stop?</div>
+          <div class="challenge-a">Friction and air resistance convert mechanical energy into heat &amp; sound.</div>
+          <div class="challenge-status">Pending — Observe energy loss</div>
+        </div>
+        <div class="challenge-item" id="chal-source">
+          <div class="challenge-q">5. Where does the energy that moves the puppet come from?</div>
+          <div class="challenge-a">From YOU lifting the pendulum! Magnets only transfer force, never create energy.</div>
+          <div class="challenge-status">Pending — Inspect Section 5</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    The Invisible Machine • Proposed for Dhaatu International Puppet Fest • Inspired by Channapatna Wooden Craftsmanship
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. STATE & PARAMETERS
+      // =========================================================
+      const state = {
+        paused: false,
+        showOverlay: true,
+        activeSection: 'machine',
+        selectedPart: 'pendulum',
+
+        // Pendulum
+        theta: 0.52,       // rad
+        omega: 0,          // rad/s
+        L: 1.0,            // m (scaled visually)
+        mass: 1.2,         // kg
+        damping: 0.03,
+        releaseAngleDeg: 35,
+
+        // Magnetic coupling
+        headMode: 'attract', // 'attract' | 'repel' | 'off'
+        tailMode: 'repel',   // 'attract' | 'repel' | 'off'
+        airGapMm: 28,
+        magStrength: 1.0,
+
+        // Follower levers (angle in rad from rest 0)
+        headLeverAngle: 0,
+        headLeverVel: 0,
+        tailLeverAngle: 0,
+        tailLeverVel: 0,
+
+        // Mechanism parameters
+        leverage: 1.0,
+        springK: 4.2,
+        jointFriction: 0.12,
+
+        // Telemetry & Energy
+        g: 9.81,
+        initialEnergy: 0,
+        dissipatedEnergy: 0,
+        headTorque: 0,
+        tailTorque: 0,
+        headMagForce: 0,
+        tailMagForce: 0,
+
+        // Dragging
+        dragging: false,
+
+        // Challenges
+        challenges: {
+          nocontact: false,
+          poles: false,
+          distance: false,
+          stop: false,
+          source: false
+        }
+      };
+
+      const energyHistory = [];
+      const MAX_HISTORY = 160;
+
+      // Part descriptions for Section 1
+      const partDescriptions = {
+        pendulum: {
+          title: 'Pendulum & Bob (Energy Input)',
+          body: 'Suspended beneath the wooden platform, the pendulum stores gravitational potential energy when lifted. Releasing it converts height into kinetic energy, swinging the input magnet past the followers.'
+        },
+        airgap: {
+          title: 'Magnetic Air Gap (Non-Contact Force)',
+          body: 'There is no physical contact across the wooden platform! Magnetic fields reach through the air gap to pull or push the follower levers without touching.'
+        },
+        headFollower: {
+          title: 'Head Follower & Pivoted Lever',
+          body: 'Mounted on a brass pivot above the platform. By default, opposite poles attract the lever downward as the pendulum magnet passes underneath, nodding the peacock’s head.'
+        },
+        tailFollower: {
+          title: 'Tail Follower & Pivoted Lever',
+          body: 'Uses like poles to produce magnetic repulsion. As the pendulum magnet approaches, it pushes the follower upward, fanning out the peacock’s tail feathers.'
+        },
+        springs: {
+          title: 'Return Springs & Mechanical Stops',
+          body: 'Coiled return springs store elastic potential energy when a lever deflects and gently pull it back toward its resting position, while wooden stops prevent over-rotation.'
+        },
+        linkages: {
+          title: 'Connecting Rods (Mechanical Linkage)',
+          body: 'Rigid wooden connecting rods physically link the pivoted follower levers to the peacock’s neck and tail fan, translating small lever rotations into expressive puppet motion.'
+        }
+      };
+
+      // =========================================================
+      // 2. DOM REFERENCES
+      // =========================================================
+      const canvas = document.getElementById('machineCanvas');
+      const ctx = canvas.getContext('2d');
+      const chartCanvas = document.getElementById('energyChart');
+      const chartCtx = chartCanvas.getContext('2d');
+
+      const el = {
+        simDot: document.getElementById('simDot'),
+        btnOverlay: document.getElementById('btnOverlay'),
+        btnPause: document.getElementById('btnPause'),
+        btnImpulse: document.getElementById('btnImpulse'),
+        btnReset: document.getElementById('btnReset'),
+        btnLaunchFromMotion: document.getElementById('btnLaunchFromMotion'),
+        telPendAngle: document.getElementById('telPendAngle'),
+        telHeadAngle: document.getElementById('telHeadAngle'),
+        telTailAngle: document.getElementById('telTailAngle'),
+        telTotalEnergy: document.getElementById('telTotalEnergy'),
+        partInspector: document.getElementById('partInspector'),
+        rngReleaseAngle: document.getElementById('rngReleaseAngle'),
+        valReleaseAngle: document.getElementById('valReleaseAngle'),
+        rngLength: document.getElementById('rngLength'),
+        valLength: document.getElementById('valLength'),
+        rngMass: document.getElementById('rngMass'),
+        valMass: document.getElementById('valMass'),
+        rngDamping: document.getElementById('rngDamping'),
+        valDamping: document.getElementById('valDamping'),
+        rngAirGap: document.getElementById('rngAirGap'),
+        valAirGap: document.getElementById('valAirGap'),
+        rngMagStrength: document.getElementById('rngMagStrength'),
+        valMagStrength: document.getElementById('valMagStrength'),
+        rngLeverage: document.getElementById('rngLeverage'),
+        valLeverage: document.getElementById('valLeverage'),
+        rngSpring: document.getElementById('rngSpring'),
+        valSpring: document.getElementById('valSpring'),
+        rngJointFriction: document.getElementById('rngJointFriction'),
+        valJointFriction: document.getElementById('valJointFriction'),
+        valHeadTorque: document.getElementById('valHeadTorque'),
+        valTailTorque: document.getElementById('valTailTorque'),
+        barEg: document.getElementById('barEg'),
+        barEk: document.getElementById('barEk'),
+        barEs: document.getElementById('barEs'),
+        barLoss: document.getElementById('barLoss'),
+        txtEg: document.getElementById('txtEg'),
+        txtEk: document.getElementById('txtEk'),
+        txtEs: document.getElementById('txtEs'),
+        txtLoss: document.getElementById('txtLoss'),
+        challengeProgress: document.getElementById('challengeProgress')
+      };
+
+      // =========================================================
+      // 3. PHYSICS ENGINE
+      // =========================================================
+      // Geometry constants in canvas coordinates (820 x 540)
+      const GEO = {
+        platformY: 288,
+        platformLeft: 130,
+        platformRight: 690,
+        pendPivotX: 410,
+        pendPivotY: 298,
+        headFollowerX: 305,
+        tailFollowerX: 515,
+        headPivotX: 255,
+        headPivotY: 256,
+        tailPivotX: 565,
+        tailPivotY: 256
+      };
+
+      function getPendLengthPx() {
+        return 145 * state.L;
+      }
+
+      function computeEnergies() {
+        // Gravitational PE of pendulum: m * g * L * (1 - cos(theta))
+        const Eg = state.mass * state.g * state.L * (1 - Math.cos(state.theta));
+        // Kinetic energy: pendulum + levers
+        const Ipend = state.mass * state.L * state.L;
+        const Ilever = 0.08;
+        const EkPend = 0.5 * Ipend * state.omega * state.omega;
+        const EkLevers = 0.5 * Ilever * (state.headLeverVel * state.headLeverVel + state.tailLeverVel * state.tailLeverVel);
+        const Ek = EkPend + EkLevers;
+        // Elastic PE of return springs
+        const Es = 0.5 * state.springK * (state.headLeverAngle * state.headLeverAngle + state.tailLeverAngle * state.tailLeverAngle);
+        return { Eg, Ek, Es };
+      }
+
+      function resetEnergyBaseline() {
+        const e = computeEnergies();
+        state.initialEnergy = e.Eg + e.Ek + e.Es;
+        state.dissipatedEnergy = 0;
+        energyHistory.length = 0;
+      }
+
+      function magneticForce(dxNorm, gapNorm, mode) {
+        if (mode === 'off') return { fx: 0, fy: 0 };
+        const sign = mode === 'attract' ? 1 : -1;
+        // Smooth inverse-cube-like dipole falloff
+        const r2 = dxNorm * dxNorm + gapNorm * gapNorm + 0.035;
+        const mag = (state.magStrength * 2.2) / Math.pow(r2, 1.55);
+        // Vertical pull/push on follower (positive = downward toward platform for attract)
+        const fy = sign * mag;
+        // Horizontal back-action on pendulum
+        const fx = -sign * mag * (dxNorm / Math.sqrt(r2)) * 0.55;
+        return { fx, fy };
+      }
+
+      function stepPhysics(dt) {
+        if (state.paused || state.dragging) return;
+
+        const substeps = 6;
+        const h = dt / substeps;
+
+        for (let i = 0; i < substeps; i++) {
+          const pendLenPx = getPendLengthPx();
+          const bobX = GEO.pendPivotX + pendLenPx * Math.sin(state.theta);
+          const bobY = GEO.pendPivotY + pendLenPx * Math.cos(state.theta);
+
+          // Normalized air gap (16..58 mm -> 0.16..0.58)
+          const gapNorm = (state.airGapMm / 100) + 0.06;
+
+          // Distance from pendulum bob to Head & Tail followers
+          const dxHead = (bobX - GEO.headFollowerX) / 140;
+          const dxTail = (bobX - GEO.tailFollowerX) / 140;
+
+          const fHead = magneticForce(dxHead, gapNorm, state.headMode);
+          const fTail = magneticForce(dxTail, gapNorm, state.tailMode);
+
+          state.headMagForce = fHead.fy;
+          state.tailMagForce = fTail.fy;
+
+          // Pendulum angular acceleration
+          const gravAlpha = -(state.g / state.L) * Math.sin(state.theta);
+          const dampAlpha = -state.damping * state.omega;
+          // Magnetic back-action torque on pendulum
+          const magTorquePend = (fHead.fx + fTail.fx) * 0.42 * Math.cos(state.theta);
+          const pendAlpha = gravAlpha + dampAlpha + magTorquePend / (state.mass * state.L);
+
+          state.omega += pendAlpha * h;
+          state.theta += state.omega * h;
+
+          // Follower Levers (I = 0.08)
+          const Ilever = 0.08;
+          // Head lever: positive angle = magnet end goes DOWN (attracted), lifting peacock head via linkage
+          const tauHeadMag = fHead.fy * 0.36 * state.leverage;
+          const tauHeadSpring = -state.springK * state.headLeverAngle;
+          const tauHeadDamp = -state.jointFriction * state.headLeverVel;
+          state.headTorque = tauHeadMag;
+
+          const headAlpha = (tauHeadMag + tauHeadSpring + tauHeadDamp) / Ilever;
+          state.headLeverVel += headAlpha * h;
+          state.headLeverAngle += state.headLeverVel * h;
+
+          // Mechanical stops for Head Lever (-0.32 to +0.36 rad)
+          if (state.headLeverAngle > 0.36) {
+            state.headLeverAngle = 0.36;
+            state.headLeverVel *= -0.25;
+          } else if (state.headLeverAngle < -0.32) {
+            state.headLeverAngle = -0.32;
+            state.headLeverVel *= -0.25;
+          }
+
+          // Tail lever: negative angle = magnet end goes UP (repelled), fanning peacock tail
+          const tauTailMag = fTail.fy * 0.36 * state.leverage;
+          const tauTailSpring = -state.springK * state.tailLeverAngle;
+          const tauTailDamp = -state.jointFriction * state.tailLeverVel;
+          state.tailTorque = tauTailMag;
+
+          const tailAlpha = (tauTailMag + tauTailSpring + tauTailDamp) / Ilever;
+          state.tailLeverVel += tailAlpha * h;
+          state.tailLeverAngle += state.tailLeverVel * h;
+
+          // Mechanical stops for Tail Lever (-0.36 to +0.32 rad)
+          if (state.tailLeverAngle > 0.32) {
+            state.tailLeverAngle = 0.32;
+            state.tailLeverVel *= -0.25;
+          } else if (state.tailLeverAngle < -0.36) {
+            state.tailLeverAngle = -0.36;
+            state.tailLeverVel *= -0.25;
+          }
+
+          // Track dissipated energy (work lost to damping)
+          const pLossPend = state.damping * (state.mass * state.L * state.L) * state.omega * state.omega;
+          const pLossLevers = state.jointFriction * (state.headLeverVel * state.headLeverVel + state.tailLeverVel * state.tailLeverVel);
+          state.dissipatedEnergy += (pLossPend + pLossLevers) * h;
+        }
+
+        // Challenge checks
+        if (Math.abs(state.headLeverAngle) > 0.04 || Math.abs(state.tailLeverAngle) > 0.04) {
+          unlockChallenge('nocontact');
+        }
+        if (state.dissipatedEnergy > 0.12 && (state.damping > 0 || state.jointFriction > 0)) {
+          unlockChallenge('stop');
+        }
+      }
+
+      // =========================================================
+      // 4. DRAWING: CHANNAPATNA WOODEN PEACOCK & MECHANISM
+      // =========================================================
+      function drawWoodRect(x, y, w, h, r, c1, c2) {
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+        ctx.strokeStyle = '#5a3418';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      function drawSpring(x1, y1, x2, y2, coils) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        const step = len / (coils * 2 + 2);
+        ctx.lineTo(step, 0);
+        for (let i = 0; i < coils * 2; i++) {
+          const px = step * (i + 1.5);
+          const py = (i % 2 === 0 ? 1 : -1) * 6;
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(len, 0);
+        ctx.strokeStyle = '#4a4a4a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawMagnet(x, y, w, h, topPole, highlight) {
+        ctx.save();
+        ctx.translate(x, y);
+        const halfH = h / 2;
+        // Top half
+        ctx.fillStyle = topPole === 'N' ? '#c93b2b' : '#245d96';
+        ctx.fillRect(-w / 2, -halfH, w, halfH);
+        // Bottom half
+        ctx.fillStyle = topPole === 'N' ? '#245d96' : '#c93b2b';
+        ctx.fillRect(-w / 2, 0, w, halfH);
+
+        ctx.strokeStyle = highlight ? '#f3c16a' : '#241811';
+        ctx.lineWidth = highlight ? 2.5 : 1.2;
+        ctx.strokeRect(-w / 2, -halfH, w, h);
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(topPole, 0, -halfH / 2);
+        ctx.fillText(topPole === 'N' ? 'S' : 'N', 0, halfH / 2);
+        ctx.restore();
+      }
+
+      function drawFieldLines(x1, y1, x2, y2, mode, strength) {
+        if (mode === 'off') return;
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        if (dist > 220) return;
+        const alpha = Math.max(0.08, Math.min(0.85, (1 - dist / 220) * strength * 0.9));
+
+        ctx.save();
+        ctx.strokeStyle = mode === 'attract'
+          ? `rgba(17, 100, 102, ${alpha})`
+          : `rgba(201, 59, 43, ${alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+
+        for (let offset = -12; offset <= 12; offset += 12) {
+          ctx.beginPath();
+          ctx.moveTo(x1 + offset, y1);
+          if (mode === 'attract') {
+            ctx.quadraticCurveTo((x1 + x2) / 2 + offset * 1.4, (y1 + y2) / 2, x2 + offset, y2);
+          } else {
+            // Repel bows outward
+            const bow = offset === 0 ? 18 : offset * 2.2;
+            ctx.quadraticCurveTo(x1 + bow, (y1 + y2) / 2, x1 + bow * 1.3, y1 - 24);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawPeacock(headLiftRad, tailSpreadRad, leverHeadTip, leverTailTip) {
+        const bodyX = 410;
+        const bodyY = 178;
+
+        // Peacock Tail Feathers (Channapatna lacquered fan)
+        ctx.save();
+        ctx.translate(455, 176);
+        const fanBase = -0.35 + tailSpreadRad * 1.5;
+        const featherColors = ['#116466', '#1b8a8d', '#d98a16', '#116466', '#2e4057'];
+        for (let i = 0; i < 5; i++) {
+          const ang = fanBase - (i - 2) * (0.18 + Math.max(0, -tailSpreadRad) * 0.35);
+          ctx.save();
+          ctx.rotate(ang);
+          // Feather stem
+          ctx.fillStyle = featherColors[i];
+          ctx.beginPath();
+          ctx.ellipse(48, 0, 52, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#182b2c';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          // Eye spot
+          ctx.fillStyle = '#f3c16a';
+          ctx.beginPath();
+          ctx.arc(80, 0, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#2e4057';
+          ctx.beginPath();
+          ctx.arc(82, 0, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Tail linkage anchor point on tail fan
+        const tailAnchorX = 472 + Math.cos(fanBase) * 20;
+        const tailAnchorY = 186 + Math.sin(fanBase) * 20;
+
+        // Connecting Rod 2: Tail Lever -> Tail Fan
+        ctx.save();
+        ctx.strokeStyle = state.selectedPart === 'linkages' ? '#d98a16' : '#8a5a2b';
+        ctx.lineWidth = state.selectedPart === 'linkages' ? 5 : 4;
+        ctx.beginPath();
+        ctx.moveTo(leverTailTip.x, leverTailTip.y);
+        ctx.lineTo(tailAnchorX, tailAnchorY);
+        ctx.stroke();
+        // Brass pins
+        ctx.fillStyle = '#b88b32';
+        ctx.beginPath(); ctx.arc(leverTailTip.x, leverTailTip.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(tailAnchorX, tailAnchorY, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Peacock Wooden Body (Teardrop turned wood)
+        ctx.save();
+        ctx.translate(bodyX, bodyY);
+        const bodyGrad = ctx.createRadialGradient(-10, -10, 8, 0, 0, 56);
+        bodyGrad.addColorStop(0, '#22979a');
+        bodyGrad.addColorStop(1, '#0e4c4e');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 48, 28, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#142d2e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Decorative Channapatna lacquer rings on body
+        ctx.strokeStyle = '#f3c16a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(4, 2, 16, 0.3, 2.5);
+        ctx.stroke();
+        ctx.restore();
+
+        // Wooden Stand Legs under Peacock
+        drawWoodRect(398, 202, 10, 86, 3, '#c58b4e', '#8c5527');
+        drawWoodRect(420, 202, 10, 86, 3, '#c58b4e', '#8c5527');
+
+        // Peacock Neck & Head (pivoted at front of body)
+        const neckPivotX = 372;
+        const neckPivotY = 172;
+        const neckAngle = -0.35 + headLiftRad * 1.45;
+
+        ctx.save();
+        ctx.translate(neckPivotX, neckPivotY);
+        ctx.rotate(neckAngle);
+
+        // Neck
+        ctx.fillStyle = '#1b8a8d';
+        ctx.beginPath();
+        ctx.roundRect(-12, -62, 18, 66, 9);
+        ctx.fill();
+        ctx.strokeStyle = '#123839';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(-4, -66, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Beak
+        ctx.fillStyle = '#d98a16';
+        ctx.beginPath();
+        ctx.moveTo(-17, -69);
+        ctx.lineTo(-32, -64);
+        ctx.lineTo(-17, -59);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crest (3 little Channapatna pins)
+        ctx.strokeStyle = '#c93b2b';
+        ctx.lineWidth = 2;
+        for (let c = -1; c <= 1; c++) {
+          ctx.beginPath();
+          ctx.moveTo(-2, -80);
+          ctx.lineTo(2 + c * 6, -93);
+          ctx.stroke();
+          ctx.fillStyle = '#f3c16a';
+          ctx.beginPath();
+          ctx.arc(2 + c * 6, -93, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Eye
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-9, -68, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath(); ctx.arc(-10, -68, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Head linkage anchor point on neck
+        const headAnchorX = neckPivotX + Math.cos(neckAngle - Math.PI / 2) * 26;
+        const headAnchorY = neckPivotY + Math.sin(neckAngle - Math.PI / 2) * 26;
+
+        // Connecting Rod 1: Head Lever -> Peacock Neck
+        ctx.save();
+        ctx.strokeStyle = state.selectedPart === 'linkages' ? '#d98a16' : '#8a5a2b';
+        ctx.lineWidth = state.selectedPart === 'linkages' ? 5 : 4;
+        ctx.beginPath();
+        ctx.moveTo(leverHeadTip.x, leverHeadTip.y);
+        ctx.lineTo(headAnchorX, headAnchorY);
+        ctx.stroke();
+        ctx.fillStyle = '#b88b32';
+        ctx.beginPath(); ctx.arc(leverHeadTip.x, leverHeadTip.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(headAnchorX, headAnchorY, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function renderScene() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background subtle workshop grid
+        ctx.strokeStyle = 'rgba(138, 115, 100, 0.08)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < canvas.width; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+        }
+        for (let gy = 0; gy < canvas.height; gy += 40) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+        }
+
+        // Support Pillars
+        drawWoodRect(150, 298, 22, 220, 4, '#b57b42', '#6b3f1d');
+        drawWoodRect(648, 298, 22, 220, 4, '#b57b42', '#6b3f1d');
+        // Baseboard
+        drawWoodRect(110, 512, 600, 18, 6, '#c58b4e', '#7c4820');
+
+        // Horizontal Wooden Platform
+        drawWoodRect(GEO.platformLeft, GEO.platformY, GEO.platformRight - GEO.platformLeft, 18, 6, '#dfb984', '#a86f38');
+
+        // Air-gap visual indicator
+        const gapPx = (state.airGapMm - 16) * 0.65;
+
+        // Head Lever (Left)
+        // Pivot at (255, 256). Magnet arm extends right (+50px), linkage arm extends left (-45px)
+        const hAng = state.headLeverAngle;
+        const hMagX = GEO.headPivotX + Math.cos(hAng) * 52;
+        const hMagY = GEO.headPivotY + Math.sin(hAng) * 52 - gapPx * 0.35;
+        const hTipX = GEO.headPivotX - Math.cos(hAng) * 44;
+        const hTipY = GEO.headPivotY - Math.sin(hAng) * 44;
+
+        // Tail Lever (Right)
+        // Pivot at (565, 256). Magnet arm extends left (-50px), linkage arm extends right (+45px)
+        const tAng = state.tailLeverAngle;
+        const tMagX = GEO.tailPivotX - Math.cos(tAng) * 52;
+        const tMagY = GEO.tailPivotY - Math.sin(tAng) * 52 - gapPx * 0.35;
+        const tTipX = GEO.tailPivotX + Math.cos(tAng) * 44;
+        const tTipY = GEO.tailPivotY + Math.sin(tAng) * 44;
+
+        // Draw Peacock & Connecting Rods
+        drawPeacock(hAng, tAng, { x: hTipX, y: hTipY }, { x: tTipX, y: tTipY });
+
+        // Draw Pivot Blocks & Return Springs
+        drawWoodRect(GEO.headPivotX - 8, GEO.headPivotY, 16, 32, 3, '#c58b4e', '#7c4820');
+        drawWoodRect(GEO.tailPivotX - 8, GEO.tailPivotY, 16, 32, 3, '#c58b4e', '#7c4820');
+
+        drawSpring(hTipX + 10, hTipY, hTipX + 10, GEO.platformY, 5);
+        drawSpring(tTipX - 10, tTipY, tTipX - 10, GEO.platformY, 5);
+
+        // Draw Follower Levers
+        ctx.save();
+        ctx.strokeStyle = (state.selectedPart === 'headFollower') ? '#d98a16' : '#6b3f1d';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(hTipX, hTipY); ctx.lineTo(hMagX, hMagY); ctx.stroke();
+
+        ctx.strokeStyle = (state.selectedPart === 'tailFollower') ? '#d98a16' : '#6b3f1d';
+        ctx.beginPath(); ctx.moveTo(tTipX, tTipY); ctx.lineTo(tMagX, tMagY); ctx.stroke();
+        ctx.restore();
+
+        // Brass Pivot Pins
+        ctx.fillStyle = '#d9a441';
+        ctx.beginPath(); ctx.arc(GEO.headPivotX, GEO.headPivotY, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(GEO.tailPivotX, GEO.tailPivotY, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Follower Magnets
+        const headBottomPole = state.headMode === 'attract' ? 'S' : 'N';
+        const headTopPole = headBottomPole === 'S' ? 'N' : 'S';
+        if (state.headMode !== 'off') {
+          drawMagnet(hMagX, hMagY + 6, 22, 18, headTopPole, state.selectedPart === 'headFollower');
+        }
+
+        const tailBottomPole = state.tailMode === 'attract' ? 'S' : 'N';
+        const tailTopPole = tailBottomPole === 'S' ? 'N' : 'S';
+        if (state.tailMode !== 'off') {
+          drawMagnet(tMagX, tMagY + 6, 22, 18, tailTopPole, state.selectedPart === 'tailFollower');
+        }
+
+        // Pendulum
+        const pendLenPx = getPendLengthPx();
+        const bobX = GEO.pendPivotX + pendLenPx * Math.sin(state.theta);
+        const bobY = GEO.pendPivotY + pendLenPx * Math.cos(state.theta);
+
+        // Pendulum Rod
+        ctx.save();
+        ctx.strokeStyle = state.selectedPart === 'pendulum' ? '#d98a16' : '#5a3418';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(GEO.pendPivotX, GEO.pendPivotY);
+        ctx.lineTo(bobX, bobY);
+        ctx.stroke();
+
+        // Pendulum Bob (Channapatna turned wood)
+        const bobR = 16 + state.mass * 4;
+        const bobGrad = ctx.createRadialGradient(bobX - 5, bobY - 5, 3, bobX, bobY, bobR);
+        bobGrad.addColorStop(0, '#e35b44');
+        bobGrad.addColorStop(1, '#8c1d13');
+        ctx.fillStyle = bobGrad;
+        ctx.beginPath();
+        ctx.arc(bobX, bobY, bobR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3b100b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Input Magnet mounted on upper pendulum / bob
+        const magX = GEO.pendPivotX + (pendLenPx * 0.42) * Math.sin(state.theta);
+        const magY = GEO.pendPivotY + (pendLenPx * 0.42) * Math.cos(state.theta) + gapPx * 0.35;
+        drawMagnet(magX, magY, 24, 20, 'N', state.selectedPart === 'airgap');
+        ctx.restore();
+
+        // X-Ray Overlay: Field lines, labels & force arrows
+        if (state.showOverlay) {
+          drawFieldLines(magX, magY - 10, hMagX, hMagY + 15, state.headMode, state.magStrength);
+          drawFieldLines(magX, magY - 10, tMagX, tMagY + 15, state.tailMode, state.magStrength);
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(36, 24, 17, 0.72)';
+          ctx.font = '600 11px sans-serif';
+          ctx.fillText('AIR GAP (NO CONTACT)', 350, 282);
+          ctx.fillText(`Head: ${state.headMode.toUpperCase()}`, 215, 224);
+          ctx.fillText(`Tail: ${state.tailMode.toUpperCase()}`, 525, 224);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================
+      // 5. ENERGY CHART & TELEMETRY
+      // =========================================================
+      function updateTelemetryAndChart() {
+        const { Eg, Ek, Es } = computeEnergies();
+        const total = Eg + Ek + Es + state.dissipatedEnergy;
+        const maxRef = Math.max(0.5, state.initialEnergy, total);
+
+        el.telPendAngle.textContent = `${(state.theta * 180 / Math.PI).toFixed(1)}°`;
+        el.telHeadAngle.textContent = `${(state.headLeverAngle * 180 / Math.PI).toFixed(1)}°`;
+        el.telTailAngle.textContent = `${(-state.tailLeverAngle * 180 / Math.PI).toFixed(1)}°`;
+        el.telTotalEnergy.textContent = `${total.toFixed(2)} J`;
+
+        el.valHeadTorque.textContent = `${state.headTorque.toFixed(2)} N·m`;
+        el.valTailTorque.textContent = `${state.tailTorque.toFixed(2)} N·m`;
+
+        // Bars
+        el.barEg.style.width = `${Math.min(100, (Eg / maxRef) * 100)}%`;
+        el.barEk.style.width = `${Math.min(100, (Ek / maxRef) * 100)}%`;
+        el.barEs.style.width = `${Math.min(100, (Es / maxRef) * 100)}%`;
+        el.barLoss.style.width = `${Math.min(100, (state.dissipatedEnergy / maxRef) * 100)}%`;
+
+        el.txtEg.textContent = `${Eg.toFixed(2)} J`;
+        el.txtEk.textContent = `${Ek.toFixed(2)} J`;
+        el.txtEs.textContent = `${Es.toFixed(2)} J`;
+        el.txtLoss.textContent = `${state.dissipatedEnergy.toFixed(2)} J`;
+
+        if (!state.paused && !state.dragging) {
+          energyHistory.push({ Eg, Ek, Es, loss: state.dissipatedEnergy, total });
+          if (energyHistory.length > MAX_HISTORY) energyHistory.shift();
+        }
+
+        // Draw scrolling chart
+        const cw = chartCanvas.width;
+        const ch = chartCanvas.height;
+        chartCtx.clearRect(0, 0, cw, ch);
+
+        if (energyHistory.length < 2) return;
+        const series = [
+          { key: 'total', color: '#241811', dash: [4, 3] },
+          { key: 'Eg', color: '#d98a16', dash: [] },
+          { key: 'Ek', color: '#116466', dash: [] },
+          { key: 'Es', color: '#2e4057', dash: [] },
+          { key: 'loss', color: '#c93b2b', dash: [] }
+        ];
+
+        series.forEach(s => {
+          chartCtx.save();
+          chartCtx.strokeStyle = s.color;
+          chartCtx.lineWidth = s.key === 'total' ? 1.5 : 2;
+          chartCtx.setLineDash(s.dash);
+          chartCtx.beginPath();
+          energyHistory.forEach((pt, idx) => {
+            const x = (idx / (MAX_HISTORY - 1)) * cw;
+            const y = ch - 8 - (pt[s.key] / maxRef) * (ch - 18);
+            if (idx === 0) chartCtx.moveTo(x, y);
+            else chartCtx.lineTo(x, y);
+          });
+          chartCtx.stroke();
+          chartCtx.restore();
+        });
+      }
+
+      // =========================================================
+      // 6. INTERACTION & CHALLENGES
+      // =========================================================
+      function unlockChallenge(id) {
+        if (state.challenges[id]) return;
+        state.challenges[id] = true;
+        const card = document.getElementById(`chal-${id}`);
+        if (card) {
+          card.classList.add('solved');
+          card.querySelector('.challenge-status').textContent = 'Discovered!';
+        }
+        const count = Object.values(state.challenges).filter(Boolean).length;
+        el.challengeProgress.textContent = `${count} / 5 Discovered`;
+      }
+
+      // Pointer drag on pendulum
+      function getCanvasPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pos = getCanvasPos(e);
+        if (pos.y > GEO.platformY) {
+          state.dragging = true;
+          state.omega = 0;
+          canvas.setPointerCapture(e.pointerId);
+          updateDragAngle(pos);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        updateDragAngle(getCanvasPos(e));
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        if (!state.dragging) return;
+        state.dragging = false;
+        resetEnergyBaseline();
+      });
+
+      function updateDragAngle(pos) {
+        const dx = pos.x - GEO.pendPivotX;
+        const dy = Math.max(30, pos.y - GEO.pendPivotY);
+        let ang = Math.atan2(dx, dy);
+        ang = Math.max(-1.05, Math.min(1.05, ang));
+        state.theta = ang;
+        resetEnergyBaseline();
+      }
+
+      // Navigation tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          const sec = btn.dataset.section;
+          state.activeSection = sec;
+          document.getElementById(`sec-${sec}`).classList.add('active');
+          if (sec === 'energy') unlockChallenge('source');
+        });
+      });
+
+      // Part chips (Section 1)
+      document.querySelectorAll('.part-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.part-chip').forEach(c => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          state.selectedPart = chip.dataset.part;
+          const info = partDescriptions[state.selectedPart];
+          el.partInspector.innerHTML = `<h4>${info.title}</h4><p>${info.body}</p>`;
+        });
+      });
+
+      // Top Stage Controls
+      el.btnOverlay.addEventListener('click', () => {
+        state.showOverlay = !state.showOverlay;
+        el.btnOverlay.textContent = `X-Ray Overlay: ${state.showOverlay ? 'ON' : 'OFF'}`;
+        el.btnOverlay.classList.toggle('toggled', !state.showOverlay);
+      });
+
+      el.btnPause.addEventListener('click', () => {
+        state.paused = !state.paused;
+        el.btnPause.textContent = state.paused ? 'Resume' : 'Pause';
+        el.simDot.style.background = state.paused ? '#d98a16' : '#239b56';
+      });
+
+      function launchPendulum(deg) {
+        state.theta = (deg * Math.PI) / 180;
+        state.omega = 0;
+        state.paused = false;
+        el.btnPause.textContent = 'Pause';
+        resetEnergyBaseline();
+      }
+
+      el.btnImpulse.addEventListener('click', () => launchPendulum(state.releaseAngleDeg));
+      el.btnLaunchFromMotion.addEventListener('click', () => launchPendulum(state.releaseAngleDeg));
+
+      el.btnReset.addEventListener('click', () => {
+        state.theta = 0;
+        state.omega = 0;
+        state.headLeverAngle = 0;
+        state.headLeverVel = 0;
+        state.tailLeverAngle = 0;
+        state.tailLeverVel = 0;
+        resetEnergyBaseline();
+      });
+
+      // Section 2 sliders
+      el.rngReleaseAngle.addEventListener('input', (e) => {
+        state.releaseAngleDeg = Number(e.target.value);
+        el.valReleaseAngle.textContent = `${state.releaseAngleDeg}°`;
+      });
+      el.rngLength.addEventListener('input', (e) => {
+        state.L = Number(e.target.value);
+        el.valLength.textContent = `${state.L.toFixed(2)} m`;
+      });
+      el.rngMass.addEventListener('input', (e) => {
+        state.mass = Number(e.target.value);
+        el.valMass.textContent = `${state.mass.toFixed(1)} kg`;
+      });
+      el.rngDamping.addEventListener('input', (e) => {
+        state.damping = Number(e.target.value);
+        el.valDamping.textContent = state.damping === 0 ? 'Ideal (0)' : state.damping.toFixed(3);
+      });
+
+      // Section 3 magnetic controls
+      function setupModeGroup(containerId, targetKey) {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('.seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            container.querySelectorAll('.seg-btn').forEach(b => {
+              b.classList.remove('active-attract', 'active-repel', 'active-off');
+            });
+            const mode = btn.dataset.mode;
+            state[targetKey] = mode;
+            btn.classList.add(`active-${mode}`);
+            unlockChallenge('poles');
+          });
+        });
+      }
+      setupModeGroup('segHeadMode', 'headMode');
+      setupModeGroup('segTailMode', 'tailMode');
+
+      el.rngAirGap.addEventListener('input', (e) => {
+        state.airGapMm = Number(e.target.value);
+        el.valAirGap.textContent = `${state.airGapMm} mm`;
+        unlockChallenge('distance');
+      });
+      el.rngMagStrength.addEventListener('input', (e) => {
+        state.magStrength = Number(e.target.value);
+        el.valMagStrength.textContent = `${state.magStrength.toFixed(1)}×`;
+      });
+
+      // Section 4 mechanism controls
+      el.rngLeverage.addEventListener('input', (e) => {
+        state.leverage = Number(e.target.value);
+        el.valLeverage.textContent = `${state.leverage.toFixed(2)}×`;
+      });
+      el.rngSpring.addEventListener('input', (e) => {
+        state.springK = Number(e.target.value);
+        el.valSpring.textContent = state.springK < 3.2 ? 'Soft' : state.springK > 6.5 ? 'Stiff' : 'Medium';
+      });
+      el.rngJointFriction.addEventListener('input', (e) => {
+        state.jointFriction = Number(e.target.value);
+        el.valJointFriction.textContent = state.jointFriction.toFixed(2);
+      });
+
+      // =========================================================
+      // 7. MAIN ANIMATION LOOP
+      // =========================================================
+      resetEnergyBaseline();
+      let lastTs = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.033, (now - lastTs) / 1000);
+        lastTs = now;
+
+        stepPhysics(dt);
+        renderScene();
+        updateTelemetryAndChart();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
