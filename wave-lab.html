@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRAVYA | Wave Laboratory</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #07111e;
+  color: #e8f1fa;
+  font-family: Arial, sans-serif;
+  padding: 25px;
+}
+h1 { color: #ffad55; margin-bottom: 5px; }
+.subtitle { color: #91a8be; margin-bottom: 25px; }
+.panel {
+  background: #101f30;
+  border: 1px solid #263d52;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+canvas {
+  width: 100%;
+  display: block;
+  background: #091725;
+  border-radius: 8px;
+}
+button {
+  background: #1c344a;
+  border: 1px solid #54728a;
+  color: white;
+  padding: 11px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 4px;
+}
+button.active { background: #bd702c; border-color: #ffad55; }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+  gap: 18px;
+}
+label { display: block; color: #b6c9dc; margin-bottom: 8px; }
+input { width: 100%; accent-color: #ffad55; }
+.value { color: #ffbd75; }
+.explanation { color: #b8c9d9; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<h1>DRAVYA | WAVE LABORATORY</h1>
+<div class="subtitle">Investigating particle motion and wave propagation</div>
+
+<div class="panel">
+  <div>
+    <button id="longBtn" class="active" onclick="setMode('long')">
+      Longitudinal wave
+    </button>
+    <button id="transBtn" onclick="setMode('trans')">
+      Transverse wave
+    </button>
+    <button onclick="playing=!playing" id="pauseBtn">Pause</button>
+    <button onclick="reset()">Reset</button>
+  </div>
+  <br>
+  <canvas id="wave" height="300"></canvas>
+  <p id="description" class="explanation">
+    Particles oscillate parallel to the direction of propagation.
+    Watch the formation of compressions and rarefactions.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>Experiment controls</h3>
+  <div class="controls">
+    <div>
+      <label>Amplitude: <span class="value" id="av">25</span> px</label>
+      <input id="amp" type="range" min="5" max="45" value="25">
+    </div>
+    <div>
+      <label>Frequency: <span class="value" id="fv">1.0</span> Hz</label>
+      <input id="freq" type="range" min="0.2" max="3" step="0.1" value="1">
+    </div>
+    <div>
+      <label>Wavelength: <span class="value" id="lv">180</span> px</label>
+      <input id="lambda" type="range" min="90" max="360" value="180">
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>What should you observe?</h3>
+  <div id="observations" class="explanation">
+    <p>1. The particles move horizontally.</p>
+    <p>2. Some regions become crowded (compression).</p>
+    <p>3. Other regions become spread out (rarefaction).</p>
+    <p>4. The disturbance travels to the right, but individual particles do not travel with it.</p>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("wave");
+const ctx = canvas.getContext("2d");
+
+let mode = "long";
+let playing = true;
+let time = 0;
+let last = 0;
+
+const N = 25;
+const selected = 12;
+
+const amp = document.getElementById("amp");
+const freq = document.getElementById("freq");
+const lambda = document.getElementById("lambda");
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("longBtn").classList.toggle("active",m==="long");
+  document.getElementById("transBtn").classList.toggle("active",m==="trans");
+
+  document.getElementById("description").innerText =
+    m === "long"
+    ? "Particles oscillate parallel to the direction of propagation. Watch the formation of compressions and rarefactions."
+    : "Particles oscillate perpendicular to the direction of propagation. Watch the formation of crests and troughs.";
+
+  document.getElementById("observations").innerHTML =
+    m === "long"
+    ? `<p>1. Particles move horizontally.</p>
+       <p>2. Crowded regions are compressions.</p>
+       <p>3. Spread-out regions are rarefactions.</p>
+       <p>4. Particle motion is parallel to propagation.</p>`
+    : `<p>1. Particles move vertically.</p>
+       <p>2. Crests are maximum upward displacements.</p>
+       <p>3. Troughs are maximum downward displacements.</p>
+       <p>4. Particle motion is perpendicular to propagation.</p>`;
+}
+
+function reset() {
+  time = 0;
+}
+
+function drawArrow(x1,y1,x2,y2,color) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+
+  const a = Math.atan2(y2-y1,x2-x1);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-10*Math.cos(a-0.5),y2-10*Math.sin(a-0.5));
+  ctx.lineTo(x2-10*Math.cos(a+0.5),y2-10*Math.sin(a+0.5));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function draw() {
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+
+  if (canvas.width !== Math.round(W*dpr) ||
+      canvas.height !== Math.round(H*dpr)) {
+    canvas.width = Math.round(W*dpr);
+    canvas.height = Math.round(H*dpr);
+  }
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  const A = Number(amp.value);
+  const f = Number(freq.value);
+  const L = Number(lambda.value);
+
+  document.getElementById("av").innerText = A;
+  document.getElementById("fv").innerText = f.toFixed(1);
+  document.getElementById("lv").innerText = L;
+
+  const left = 35;
+  const right = W-35;
+  const spacing = (right-left)/(N-1);
+  const center = H/2;
+
+  const omega = 2*Math.PI*f;
+  const k = 2*Math.PI/L;
+
+  // Equilibrium line
+  ctx.setLineDash([5,6]);
+  ctx.strokeStyle = "#536b7d";
+  ctx.beginPath();
+  ctx.moveTo(left,center);
+  ctx.lineTo(right,center);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Wave propagation direction
+  drawArrow(left,35,right-15,35,"#ffad55");
+  ctx.fillStyle = "#ffad55";
+  ctx.font = "12px Arial";
+  ctx.fillText("DISTURBANCE PROPAGATION  →",left,23);
+
+  // Draw particles
+  for(let i=0;i<N;i++) {
+    const x0 = left+i*spacing;
+    const phase = k*x0-omega*time;
+
+    let x = x0;
+    let y = center;
+
+    if(mode==="long") {
+      x = x0+A*Math.cos(phase);
+    } else {
+      y = center-A*Math.cos(phase);
+    }
+
+    // Equilibrium position
+    ctx.beginPath();
+    ctx.arc(x0,center,3,0,Math.PI*2);
+    ctx.fillStyle = "#62798d";
+    ctx.fill();
+
+    // Particle displacement connector
+    ctx.strokeStyle = "#4c7890";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0,center);
+    ctx.lineTo(x,y);
+    ctx.stroke();
+
+    // Particle
+    ctx.beginPath();
+    ctx.arc(x,y,i===selected?9:5.5,0,Math.PI*2);
+    ctx.fillStyle = i===selected ? "#ffad55" : "#53c7e8";
+    ctx.fill();
+
+    // Highlight the selected particle
+    if(i===selected) {
+      ctx.strokeStyle = "#ffad55";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x,y,14,0,Math.PI*2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffbd75";
+      ctx.font = "12px Arial";
+      ctx.fillText("PARTICLE "+i,x+15,y-14);
+
+      if(mode==="long") {
+        drawArrow(x-18,y+23,x+18,y+23,"#ffad55");
+      } else {
+        drawArrow(x+22,y+18,x+22,y-18,"#ffad55");
+      }
+    }
+  }
+
+  // Labels
+  ctx.fillStyle = "#91a8be";
+  ctx.font = "12px Arial";
+  ctx.fillText("Equilibrium positions",left, H-13);
+}
+
+function animate(timestamp) {
+  if(!last) last = timestamp;
+  const dt = Math.min((timestamp-last)/1000,0.05);
+  last = timestamp;
+
+  if(playing) time += dt;
+
+  draw();
+  requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
