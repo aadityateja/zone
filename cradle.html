@@ -4,125 +4,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Newton's Cradle</title>
+<title>Newton's Cradle | Interactive Physics</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #0b1017;
-  color: #edf3f8;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  padding: 24px 12px;
+:root {
+  --bg:#080e16;
+  --panel:#111c29;
+  --gold:#eab65e;
+  --muted:#9aabba;
+  --line:#2a3d51;
 }
 
-main { width: min(1000px, 100%); }
+* { box-sizing:border-box; }
 
-header { margin-bottom: 20px; }
+body {
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,#1b3046,#080e16 65%);
+  color:#edf3f8;
+  font-family:Inter,Arial,sans-serif;
+  padding:24px 14px 40px;
+}
 
-.tag {
-  color: #eab65e;
-  letter-spacing: 3px;
-  font-size: 11px;
-  font-weight: bold;
+main {
+  max-width:1050px;
+  margin:auto;
+}
+
+header { margin-bottom:20px; }
+
+.eyebrow {
+  color:var(--gold);
+  letter-spacing:3px;
+  font-size:11px;
+  font-weight:700;
 }
 
 h1 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin: 9px 0;
+  font-size:clamp(30px,5vw,48px);
+  margin:9px 0 5px;
+  letter-spacing:-1.5px;
 }
 
 .subtitle {
-  color: #9aabba;
-  font-size: 14px;
+  color:var(--muted);
+  font-size:14px;
 }
 
 .stage {
-  position: relative;
-  background: #101c2a;
-  border: 1px solid #314459;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 20px 60px #0008;
+  position:relative;
+  overflow:hidden;
+  border:1px solid #34495e;
+  border-radius:19px;
+  background:#101c2a;
+  box-shadow:0 20px 70px #0009;
 }
 
 canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  touch-action: none;
-  cursor: grab;
+  display:block;
+  width:100%;
+  height:auto;
+  touch-action:none;
+  cursor:grab;
 }
 
-.camera {
-  display: none;
-  position: absolute;
-  width: 130px;
-  right: 12px;
-  bottom: 12px;
-  border: 2px solid #eab65e;
-  border-radius: 10px;
-  overflow: hidden;
-}
+canvas:active { cursor:grabbing; }
 
-.camera video {
-  width: 100%;
-  display: block;
-  transform: scaleX(-1);
+/* Webcam is deliberately invisible */
+#video {
+  position:fixed;
+  width:2px;
+  height:2px;
+  opacity:0;
+  pointer-events:none;
+  left:-10px;
+  top:-10px;
 }
 
 .controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:13px;
 }
 
 button {
-  background: #1b2b3c;
-  color: white;
-  border: 1px solid #455a70;
-  border-radius: 9px;
-  padding: 12px 17px;
-  cursor: pointer;
-  font-weight: bold;
+  background:#1b2b3d;
+  color:#eef4f9;
+  border:1px solid #435970;
+  border-radius:9px;
+  padding:12px 16px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
 }
 
-button:hover { background: #30475e; }
+button:hover {
+  background:#30485e;
+  transform:translateY(-1px);
+}
 
-.primary {
-  background: #eab65e;
-  color: #151515;
-  border-color: #eab65e;
+button.primary {
+  background:var(--gold);
+  color:#171717;
+  border-color:var(--gold);
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:wait;
 }
 
 .status {
-  color: #a5b5c5;
-  font-size: 12px;
-  align-self: center;
-  margin-left: auto;
+  color:#a6b7c7;
+  font-size:12px;
+  margin-left:auto;
 }
 
 .info {
-  margin-top: 16px;
-  padding: 17px;
-  border: 1px solid #26394d;
-  border-radius: 12px;
-  background: #111c29;
-  color: #b8c6d3;
-  line-height: 1.6;
-  font-size: 13px;
+  margin-top:15px;
+  padding:16px;
+  background:#111c29;
+  border:1px solid var(--line);
+  border-radius:12px;
 }
 
-.info strong { color: white; }
+.info-title {
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:8px;
+}
+
+.info p {
+  color:#bdcbd8;
+  font-size:13px;
+  line-height:1.7;
+  margin:0;
+}
+
+details {
+  margin-top:14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#111c29;
+  overflow:hidden;
+}
+
+summary {
+  cursor:pointer;
+  list-style:none;
+  padding:17px;
+  color:var(--gold);
+  font-size:13px;
+  font-weight:750;
+  letter-spacing:1px;
+}
+
+summary::-webkit-details-marker { display:none; }
+
+summary::after {
+  content:"+";
+  float:right;
+  font-size:18px;
+}
+
+details[open] summary::after { content:"−"; }
+
+.fact-content {
+  padding:0 17px 17px;
+  border-top:1px solid #28394b;
+}
+
+.fact-content h3 {
+  color:#eab65e;
+  font-size:13px;
+  margin:17px 0 6px;
+}
+
+.fact-content p {
+  font-size:13px;
+  line-height:1.7;
+  color:#b9c7d5;
+  margin:0;
+}
+
+.equation {
+  background:#0a121c;
+  border:1px solid #26394d;
+  border-radius:9px;
+  padding:13px;
+  margin-top:10px;
+  color:#f1d39d;
+  font-family:Georgia,serif;
+  font-size:18px;
+  text-align:center;
+}
+
+footer {
+  color:#64788d;
+  text-align:center;
+  font-size:11px;
+  margin-top:20px;
+}
 
 @media(max-width:600px) {
-  .status { width: 100%; margin: 4px 0; }
-  button { padding: 11px; }
+  body { padding:15px 8px; }
+  button { padding:11px; font-size:11px; }
+  .status { width:100%; margin:5px 0; }
 }
 </style>
 </head>
@@ -131,61 +222,185 @@ button:hover { background: #30475e; }
 <main>
 
 <header>
-  <div class="tag">INTERACTIVE PHYSICS TOY</div>
+  <div class="eyebrow">INTERACTIVE PHYSICS EXPERIMENT</div>
   <h1>Newton's Cradle</h1>
   <div class="subtitle">
-    Pull. Release. Observe the transfer of motion.
+    A study of collisions, momentum and energy.
   </div>
 </header>
 
 <div class="stage">
-  <canvas id="scene" width="1000" height="590"></canvas>
-
-  <div class="camera" id="camera">
-    <video id="video" autoplay muted playsinline></video>
-  </div>
+  <canvas id="scene" width="1000" height="600"></canvas>
 </div>
+
+<!-- Invisible video input for hand tracking -->
+<video id="video" autoplay muted playsinline></video>
 
 <div class="controls">
-  <button class="primary" id="reset">RESET</button>
+  <button class="primary" id="reset">↺ RESET</button>
   <button id="release">RELEASE</button>
-  <button id="hand">ENABLE HAND TRACKING</button>
-  <span class="status" id="status">
-    Drag an end ball to begin.
-  </span>
+  <button id="hand">✋ ENABLE HAND TRACKING</button>
+  <span class="status" id="status">Drag a ball to begin.</span>
 </div>
 
 <div class="info">
-  <strong>TRY THIS</strong><br>
-  Pull one ball sideways and release it.
-  Try pulling two balls. Observe what happens.
+  <div class="info-title">EXPERIMENT</div>
+  <p>
+    Pull one or more balls sideways. Release them.
+    Observe how motion travels through the cradle.
+    Can you predict how many balls will swing out?
+  </p>
 </div>
 
-<div class="info">
-  <strong>THE PHYSICS</strong><br>
-  Momentum and kinetic energy transfer through
-  a sequence of nearly elastic collisions.
-</div>
+<details>
+  <summary>01 — HOW DOES IT WORK?</summary>
+  <div class="fact-content">
+
+    <h3>Conservation of momentum</h3>
+    <p>
+      When one ball strikes another, momentum is transferred
+      through the sequence of balls. The balls have approximately
+      equal masses, so the outgoing motion is particularly visible.
+    </p>
+
+    <div class="equation">
+      p = mv
+    </div>
+
+    <h3>Conservation of kinetic energy</h3>
+    <p>
+      In an ideal elastic collision, total kinetic energy before
+      and after collision remains the same.
+    </p>
+
+    <div class="equation">
+      KE = ½mv²
+    </div>
+
+    <h3>Gravity and the pendulum</h3>
+    <p>
+      When a ball is displaced, gravity pulls it towards its
+      equilibrium position. Its gravitational potential energy
+      becomes kinetic energy as it swings down.
+    </p>
+
+    <div class="equation">
+      θ̈ = −(g/L) sin θ
+    </div>
+
+    <h3>Why does it eventually stop?</h3>
+    <p>
+      Real balls lose energy through sound, air resistance,
+      friction and deformation during collisions. This simulation
+      includes small damping to approximate those losses.
+    </p>
+
+  </div>
+</details>
+
+<details>
+  <summary>02 — EXPLORE THE PHYSICS</summary>
+  <div class="fact-content">
+
+    <h3>Experiment A: One ball</h3>
+    <p>
+      Release one ball. Observe the opposite ball.
+      Compare the incoming and outgoing motion.
+    </p>
+
+    <h3>Experiment B: Two balls</h3>
+    <p>
+      Pull two balls together and release them.
+      How many balls move on the other side?
+    </p>
+
+    <h3>Experiment C: Three balls</h3>
+    <p>
+      Try releasing three balls. Observe the relationship
+      between the number of incoming and outgoing balls.
+    </p>
+
+    <h3>Experiment D: Different angles</h3>
+    <p>
+      Pull a ball a little, then pull it much farther.
+      Compare the resulting speed and energy.
+    </p>
+
+  </div>
+</details>
+
+<details>
+  <summary>03 — DID YOU KNOW?</summary>
+  <div class="fact-content">
+
+    <h3>It is not magic!</h3>
+    <p>
+      Newton's cradle is a demonstration of two fundamental
+      conservation laws: momentum and energy.
+    </p>
+
+    <h3>Why does the middle barely move?</h3>
+    <p>
+      In the idealized equal-mass, one-dimensional model,
+      momentum and kinetic energy together determine the
+      outgoing velocities. The middle balls transmit the impulse.
+    </p>
+
+    <h3>What about real collisions?</h3>
+    <p>
+      Perfectly elastic collisions do not exist in ordinary
+      macroscopic objects. Real collisions always dissipate
+      some mechanical energy.
+    </p>
+
+    <h3>Who was Newton?</h3>
+    <p>
+      Isaac Newton formulated his three laws of motion,
+      which provide the foundation for classical mechanics.
+    </p>
+
+  </div>
+</details>
+
+<footer>
+  NEWTON'S CRADLE · CLASSICAL MECHANICS · INTERACTIVE LAB
+</footer>
 
 </main>
 
-<script>
+<script type="module">
+
+// ==========================================
+// 1. SETUP
+// ==========================================
+
 const canvas = document.getElementById("scene");
 const ctx = canvas.getContext("2d");
 
-const N = 5;
-const R = 30;
-const L = 285;
-const GAP = 60;
-const PIVOT_Y = 110;
+const W = 1000;
+const H = 600;
+
+const N = 6;
+
+// Visual dimensions
+const R = 27;
+const L = 300;
+const GAP = 55;
+
+// Physical dimensions
+const L_METRES = 0.30;
+const G = 9.81;
+const RESTITUTION = 0.995;
+
+const PIVOT_Y = 105;
 const CENTER_X = 500;
 
 const balls = Array.from({length:N}, () => ({
-  theta: 0,
-  omega: 0,
-  x: 0,
-  y: 0,
-  grabbed: false
+  theta:0,
+  omega:0,
+  x:0,
+  y:0,
+  grabbed:false
 }));
 
 let active = -1;
@@ -196,485 +411,656 @@ let handLandmarker = null;
 let cameraStream = null;
 let handPoint = null;
 let lastVideoTime = -1;
+
 let lastTime = performance.now();
+let accumulator = 0;
 
 const status = document.getElementById("status");
 
 function pivotX(i) {
-  return CENTER_X + (i - 2) * GAP;
+  return CENTER_X + (i - (N-1)/2) * GAP;
 }
 
 function updatePositions() {
-  balls.forEach((b, i) => {
+  balls.forEach((b,i) => {
     b.x = pivotX(i) + L * Math.sin(b.theta);
     b.y = PIVOT_Y + L * Math.cos(b.theta);
   });
 }
 
+// ==========================================
+// 2. DRAW THE CRADLE
+// ==========================================
+
 function draw() {
-  ctx.clearRect(0, 0, 1000, 590);
+
+  ctx.clearRect(0,0,W,H);
 
   const bg = ctx.createRadialGradient(
-    500, 250, 20, 500, 300, 600
+    500,260,20,500,280,650
   );
 
-  bg.addColorStop(0, "#20344a");
-  bg.addColorStop(1, "#0b121c");
+  bg.addColorStop(0,"#20374e");
+  bg.addColorStop(1,"#09121d");
 
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1000, 590);
+  ctx.fillRect(0,0,W,H);
 
-  // Metallic supporting frame
-  const metal = ctx.createLinearGradient(0, 70, 0, 120);
-  metal.addColorStop(0, "#b8c8d6");
-  metal.addColorStop(0.5, "#60758a");
-  metal.addColorStop(1, "#26394d");
+  // Frame
+  const frame = ctx.createLinearGradient(0,70,0,140);
 
-  ctx.fillStyle = metal;
+  frame.addColorStop(0,"#d3dce4");
+  frame.addColorStop(0.25,"#8195a8");
+  frame.addColorStop(0.6,"#394e63");
+  frame.addColorStop(1,"#172637");
+
+  ctx.fillStyle = frame;
   ctx.beginPath();
-  ctx.roundRect(220, 85, 560, 23, 8);
+  ctx.roundRect(190,75,620,25,8);
   ctx.fill();
 
-  ctx.fillStyle = "#8299ad";
-  ctx.fillRect(220, 103, 12, 30);
-  ctx.fillRect(768, 103, 12, 30);
+  // Vertical supports
+  ctx.fillStyle = "#60788e";
+
+  ctx.fillRect(205,95,13,40);
+  ctx.fillRect(782,95,13,40);
+
+  // Top pivot rail
+  ctx.fillStyle = "#9eafbf";
+  ctx.fillRect(220,103,560,5);
 
   updatePositions();
 
-  // Suspension strings
-  balls.forEach((b, i) => {
+  // Strings
+  balls.forEach((b,i) => {
+
     ctx.beginPath();
-    ctx.moveTo(pivotX(i), PIVOT_Y);
-    ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = "#a8b9c8";
+    ctx.moveTo(pivotX(i),PIVOT_Y);
+    ctx.lineTo(b.x,b.y);
+
+    ctx.strokeStyle = "#b8c8d7";
     ctx.lineWidth = 2;
+
     ctx.stroke();
+
+    // Pivot caps
+    ctx.beginPath();
+    ctx.arc(pivotX(i),PIVOT_Y,3,0,Math.PI*2);
+    ctx.fillStyle = "#e5edf4";
+    ctx.fill();
+
   });
 
-  // Metallic balls
-  balls.forEach((b, i) => {
+  // Balls
+  balls.forEach((b,i) => {
+
     const gradient = ctx.createRadialGradient(
-      b.x - 12, b.y - 14, 2,
-      b.x, b.y, R
+      b.x-12,b.y-14,2,
+      b.x,b.y,R
     );
 
-    gradient.addColorStop(0, "#ffffff");
-    gradient.addColorStop(0.2, "#e5edf4");
-    gradient.addColorStop(0.5, "#91a5b7");
-    gradient.addColorStop(0.8, "#43586c");
-    gradient.addColorStop(1, "#182536");
+    gradient.addColorStop(0,"#ffffff");
+    gradient.addColorStop(0.15,"#f1f5f8");
+    gradient.addColorStop(0.38,"#aebdca");
+    gradient.addColorStop(0.65,"#71869a");
+    gradient.addColorStop(0.9,"#33485c");
+    gradient.addColorStop(1,"#152332");
 
     ctx.save();
 
-    if (i === active || b.grabbed) {
-      ctx.shadowColor = "#eab65e";
-      ctx.shadowBlur = 25;
+    if(b.grabbed) {
+      ctx.shadowColor="#eab65e";
+      ctx.shadowBlur=30;
     }
 
     ctx.beginPath();
-    ctx.arc(b.x, b.y, R, 0, Math.PI * 2);
-    ctx.fillStyle = gradient;
+    ctx.arc(b.x,b.y,R,0,Math.PI*2);
+
+    ctx.fillStyle=gradient;
     ctx.fill();
 
-    ctx.strokeStyle = "#dbe5ed";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle="#dbe6ee";
+    ctx.lineWidth=1.3;
     ctx.stroke();
 
+    // Highlight
+    ctx.beginPath();
+    ctx.ellipse(
+      b.x-10,b.y-13,8,4,-0.6,0,Math.PI*2
+    );
+
+    ctx.fillStyle="rgba(255,255,255,.55)";
+    ctx.fill();
+
     ctx.restore();
+
   });
 
-  // Hand cursor
-  if (handPoint) {
+  // Hand tracking pointer (no video preview)
+  if(handPoint && handMode) {
+
     ctx.beginPath();
-    ctx.arc(handPoint.x, handPoint.y, 9, 0, Math.PI * 2);
-    ctx.fillStyle = handPinching ? "#eab65e" : "#71d9bd";
+    ctx.arc(handPoint.x,handPoint.y,10,0,Math.PI*2);
+
+    ctx.fillStyle=handPinching ? "#eab65e" : "#6de0c0";
     ctx.fill();
+
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=2;
+    ctx.stroke();
+
   }
+
+  // Floor shadow
+  ctx.beginPath();
+  ctx.ellipse(500,510,230,12,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(0,0,0,.2)";
+  ctx.fill();
+
 }
 
-// Physics integration
-function physics(dt) {
-  const substeps = 4;
-  const h = dt / substeps;
+// ==========================================
+// 3. PHYSICS ENGINE
+// ==========================================
 
-  for (let s = 0; s < substeps; s++) {
+// Fixed time step for stable physics
+const FIXED_DT = 1/240;
 
-    // Pendulum equation:
-    // theta'' = -(g/L) sin(theta)
-    balls.forEach(b => {
-      if (!b.grabbed) {
-        const g = 9.81;
+function physicsStep(dt) {
 
-        const acceleration =
-          -(g / L) * Math.sin(b.theta)
-          - 0.018 * b.omega;
+  // Pendulum dynamics
+  balls.forEach(b => {
 
-        b.omega += acceleration * h;
-        b.theta += b.omega * h;
-      }
-    });
+    if(b.grabbed) return;
 
-    updatePositions();
+    const angularAcceleration =
+      -(G/L_METRES) * Math.sin(b.theta)
+      - 0.003 * b.omega;
 
-    // Collision handling
-    for (let i = 0; i < N - 1; i++) {
+    b.omega += angularAcceleration * dt;
+    b.theta += b.omega * dt;
 
-      const a = balls[i];
-      const b = balls[i + 1];
+  });
 
-      const dx = b.x - a.x;
-      const dy = Math.abs(b.y - a.y);
+  updatePositions();
 
-      if (dx < 2 * R && dy < 13) {
+  // Adjacent ball collisions
+  for(let i=0;i<N-1;i++) {
 
-        const overlap = 2 * R - dx;
+    const a = balls[i];
+    const b = balls[i+1];
 
-        if (!a.grabbed && !b.grabbed) {
+    const dx = b.x-a.x;
+    const dy = Math.abs(b.y-a.y);
 
-          const ca = Math.max(0.18, Math.cos(a.theta));
-          const cb = Math.max(0.18, Math.cos(b.theta));
+    const distance = Math.hypot(dx,dy);
 
-          const va = L * ca * a.omega;
-          const vb = L * cb * b.omega;
+    if(distance < 2*R + 0.15 && dy < 14) {
 
-          if (va > vb) {
-            // Nearly elastic equal-mass collision
-            const restitution = 0.985;
-            const impulse =
-              (1 + restitution) * (va - vb) / 2;
+      const ca = Math.max(0.25,Math.cos(a.theta));
+      const cb = Math.max(0.25,Math.cos(b.theta));
 
-            a.omega -= impulse / (L * ca);
-            b.omega += impulse / (L * cb);
-          }
+      // Convert angular velocity to horizontal velocity.
+      // Both velocities use m/s.
+      const va = L_METRES * ca * a.omega;
+      const vb = L_METRES * cb * b.omega;
 
-          a.theta -= overlap / (2 * L * ca);
-          b.theta += overlap / (2 * L * cb);
+      const relativeVelocity = va-vb;
 
-        } else if (a.grabbed && !b.grabbed) {
+      // Only apply an impulse when the balls approach.
+      if(relativeVelocity > 0.025) {
 
-          b.theta += overlap /
-            (L * Math.max(0.18, Math.cos(b.theta)));
+        if(!a.grabbed && !b.grabbed) {
 
-        } else if (!a.grabbed && b.grabbed) {
+          // Equal masses, nearly elastic collision
+          const newVa =
+            ((1-RESTITUTION)*va +
+             (1+RESTITUTION)*vb)/2;
 
-          a.theta -= overlap /
-            (L * Math.max(0.18, Math.cos(a.theta)));
+          const newVb =
+            ((1+RESTITUTION)*va +
+             (1-RESTITUTION)*vb)/2;
+
+          a.omega = newVa/(L_METRES*ca);
+          b.omega = newVb/(L_METRES*cb);
+
+        } else if(a.grabbed && !b.grabbed) {
+
+          b.omega = (1+RESTITUTION)*va/(L_METRES*cb);
+
+        } else if(!a.grabbed && b.grabbed) {
+
+          a.omega = (1-RESTITUTION)*va/(L_METRES*ca);
+
         }
+
       }
+
+      // Tiny overlap correction
+      const overlap = Math.max(0,2*R-distance);
+
+      if(overlap > 0.01) {
+
+        const correction = overlap/(2*L);
+
+        if(!a.grabbed) a.theta -= correction;
+        if(!b.grabbed) b.theta += correction;
+
+      }
+
     }
+
   }
+
+  updatePositions();
+
 }
+
+// ==========================================
+// 4. ANIMATION
+// ==========================================
 
 function animate(now) {
-  const dt = Math.min(0.032, (now - lastTime) / 1000);
+
+  const frameTime = Math.min(
+    0.05,
+    (now-lastTime)/1000
+  );
+
   lastTime = now;
 
-  if (active < 0 && !handPinching) {
-    physics(dt);
+  if(active < 0 && !handPinching) {
+
+    accumulator += frameTime;
+
+    let count = 0;
+
+    while(accumulator >= FIXED_DT && count < 20) {
+
+      physicsStep(FIXED_DT);
+
+      accumulator -= FIXED_DT;
+      count++;
+
+    }
+
+  } else {
+    accumulator = 0;
   }
 
   draw();
+
   requestAnimationFrame(animate);
 }
 
+// ==========================================
+// 5. MOUSE AND TOUCH
+// ==========================================
+
 function canvasPoint(e) {
+
   const rect = canvas.getBoundingClientRect();
 
   return {
-    x: (e.clientX - rect.left) * canvas.width / rect.width,
-    y: (e.clientY - rect.top) * canvas.height / rect.height
+    x:(e.clientX-rect.left)*W/rect.width,
+    y:(e.clientY-rect.top)*H/rect.height
   };
+
 }
 
-function nearestBall(p, maxDistance = 75) {
-  let best = -1;
-  let distance = maxDistance;
+function nearestBall(p,maxDistance=75) {
 
-  balls.forEach((b, i) => {
-    const d = Math.hypot(p.x - b.x, p.y - b.y);
+  let best=-1;
+  let minDistance=maxDistance;
 
-    if (d < distance) {
-      distance = d;
-      best = i;
+  balls.forEach((b,i) => {
+
+    const d=Math.hypot(p.x-b.x,p.y-b.y);
+
+    if(d<minDistance) {
+      minDistance=d;
+      best=i;
     }
+
   });
 
   return best;
 }
 
-function moveBall(i, p) {
-  const b = balls[i];
+function moveBall(i,p) {
 
-  const dx = p.x - pivotX(i);
-  const dy = p.y - PIVOT_Y;
+  const b=balls[i];
 
-  b.theta = Math.max(
-    -0.72,
-    Math.min(0.72, Math.atan2(dx, Math.max(20, dy)))
+  const dx=p.x-pivotX(i);
+  const dy=p.y-PIVOT_Y;
+
+  // Limit the swing angle
+  b.theta=Math.max(
+    -0.82,
+    Math.min(0.82,Math.atan2(dx,Math.max(1,dy)))
   );
 
-  b.omega = 0;
+  b.omega=0;
+
   updatePositions();
+
 }
 
-function grab(i, p) {
-  active = i;
-  balls[i].grabbed = true;
-  moveBall(i, p);
+function grabBall(i,p) {
 
-  status.textContent = "Move the ball and release.";
+  active=i;
+  balls[i].grabbed=true;
+
+  moveBall(i,p);
+
+  status.textContent="Ball grabbed.";
+
 }
 
 function releaseBall(i) {
-  if (i < 0) return;
 
-  balls[i].grabbed = false;
-  active = -1;
+  if(i<0) return;
 
-  status.textContent = "Observe the collision.";
+  balls[i].grabbed=false;
+  active=-1;
+
+  accumulator=0;
+
+  status.textContent="Released! Watch the motion transfer.";
+
 }
 
-// Mouse and touchscreen interaction
-canvas.addEventListener("pointerdown", e => {
-  if (handMode) return;
+canvas.addEventListener("pointerdown",e => {
 
-  const p = canvasPoint(e);
-  const i = nearestBall(p);
+  if(handMode) return;
 
-  if (i >= 0) {
+  const p=canvasPoint(e);
+  const i=nearestBall(p);
+
+  if(i>=0) {
+
     canvas.setPointerCapture(e.pointerId);
-    grab(i, p);
+    grabBall(i,p);
+
   }
+
 });
 
-canvas.addEventListener("pointermove", e => {
-  if (active >= 0 && !handMode) {
-    moveBall(active, canvasPoint(e));
+canvas.addEventListener("pointermove",e => {
+
+  if(active>=0 && !handMode) {
+    moveBall(active,canvasPoint(e));
   }
+
 });
 
-canvas.addEventListener("pointerup", () => {
-  if (active >= 0 && !handMode) {
+canvas.addEventListener("pointerup",() => {
+
+  if(active>=0 && !handMode) {
     releaseBall(active);
   }
+
 });
 
-canvas.addEventListener("pointercancel", () => {
-  if (active >= 0) releaseBall(active);
+canvas.addEventListener("pointercancel",() => {
+
+  if(active>=0 && !handMode) {
+    releaseBall(active);
+  }
+
 });
 
-// Reset
-document.getElementById("reset").onclick = () => {
+// ==========================================
+// 6. BUTTONS
+// ==========================================
+
+document.getElementById("reset").onclick=() => {
+
   balls.forEach(b => {
-    b.theta = 0;
-    b.omega = 0;
-    b.grabbed = false;
+    b.theta=0;
+    b.omega=0;
+    b.grabbed=false;
   });
 
-  active = -1;
-  handBall = -1;
-  handPinching = false;
+  active=-1;
+  handBall=-1;
+  handPinching=false;
+  accumulator=0;
 
-  status.textContent = "Ready. Pull a ball.";
+  status.textContent="Cradle reset.";
+
 };
 
-// Release button
-document.getElementById("release").onclick = () => {
-  if (active >= 0) {
+document.getElementById("release").onclick=() => {
+
+  if(active>=0) {
     releaseBall(active);
-  } else if (handBall >= 0) {
-    releaseBall(handBall);
-    handBall = -1;
-    handPinching = false;
   }
+
+  if(handBall>=0) {
+    releaseBall(handBall);
+    handBall=-1;
+    handPinching=false;
+  }
+
 };
 
-// OPTIONAL HAND TRACKING
-// MediaPipe is loaded only when the user enables it.
+// ==========================================
+// 7. OPTIONAL HAND TRACKING
+// ==========================================
 
 async function enableHandTracking() {
 
-  const btn = document.getElementById("hand");
+  const btn=document.getElementById("hand");
 
-  btn.disabled = true;
-  status.textContent = "Loading hand tracking...";
+  btn.disabled=true;
+  status.textContent="Loading hand tracking...";
 
   try {
 
-    const vision = await import(
+    // Load MediaPipe only when requested
+    const vision=await import(
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"
     );
 
-    const fileset =
+    const fileset=
       await vision.FilesetResolver.forVisionTasks(
         "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
       );
 
-    handLandmarker =
+    handLandmarker=
       await vision.HandLandmarker.createFromOptions(
         fileset,
         {
-          baseOptions: {
+          baseOptions:{
             modelAssetPath:
               "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-            delegate: "GPU"
+            delegate:"GPU"
           },
-          runningMode: "VIDEO",
-          numHands: 1
+
+          runningMode:"VIDEO",
+          numHands:1
         }
       );
 
-    cameraStream =
+    cameraStream=
       await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "user",
-          width: 640,
-          height: 480
+        video:{
+          facingMode:"user",
+          width:640,
+          height:480
         },
-        audio: false
+        audio:false
       });
 
-    const video = document.getElementById("video");
+    const video=document.getElementById("video");
 
-    video.srcObject = cameraStream;
+    video.srcObject=cameraStream;
+
     await video.play();
 
-    document.getElementById("camera").style.display = "block";
+    handMode=true;
 
-    handMode = true;
+    btn.textContent="DISABLE HAND TRACKING";
+    btn.disabled=false;
 
-    btn.textContent = "DISABLE HAND TRACKING";
-    btn.disabled = false;
-
-    status.textContent =
-      "Pinch thumb and index finger to grab.";
+    status.textContent=
+      "Pinch thumb and index finger to grab a ball.";
 
     trackHands();
 
-  } catch (error) {
+  } catch(error) {
 
     console.error(error);
 
-    status.textContent =
-      "Camera unavailable. Try localhost or HTTPS.";
-
-    btn.disabled = false;
-    btn.textContent = "ENABLE HAND TRACKING";
-
     stopCamera();
+
+    btn.disabled=false;
+
+    status.textContent=
+      "Camera unavailable. Use localhost or HTTPS.";
+
   }
+
 }
 
 function trackHands() {
 
-  if (!handMode || !handLandmarker) return;
+  if(!handMode || !handLandmarker) return;
 
-  const video = document.getElementById("video");
+  const video=document.getElementById("video");
 
-  if (
-    video.readyState >= 2 &&
-    video.currentTime !== lastVideoTime
+  if(
+    video.readyState>=2 &&
+    video.currentTime!==lastVideoTime
   ) {
 
-    lastVideoTime = video.currentTime;
+    lastVideoTime=video.currentTime;
 
-    const result = handLandmarker.detectForVideo(
+    const result=handLandmarker.detectForVideo(
       video,
       performance.now()
     );
 
-    if (result.landmarks && result.landmarks.length) {
+    if(result.landmarks && result.landmarks.length) {
 
-      const lm = result.landmarks[0];
+      const lm=result.landmarks[0];
 
-      const indexTip = lm[8];
-      const thumbTip = lm[4];
+      const indexTip=lm[8];
+      const thumbTip=lm[4];
 
-      const p = {
-        x: (1 - indexTip.x) * canvas.width,
-        y: indexTip.y * canvas.height
+      // Mirrored coordinate system
+      const rawPoint={
+        x:(1-indexTip.x)*W,
+        y:indexTip.y*H
       };
 
-      handPoint = p;
+      // Smooth the hand cursor
+      if(!handPoint) {
+        handPoint=rawPoint;
+      } else {
+        handPoint.x += (rawPoint.x-handPoint.x)*0.45;
+        handPoint.y += (rawPoint.y-handPoint.y)*0.45;
+      }
 
-      const pinchDistance = Math.hypot(
-        indexTip.x - thumbTip.x,
-        indexTip.y - thumbTip.y
+      const pinchDistance=Math.hypot(
+        indexTip.x-thumbTip.x,
+        indexTip.y-thumbTip.y
       );
 
-      const pinching = pinchDistance < 0.055;
+      const pinching=pinchDistance<0.055;
 
-      if (pinching && !handPinching) {
+      if(pinching && !handPinching) {
 
-        const i = nearestBall(p, 95);
+        const i=nearestBall(handPoint,100);
 
-        if (i >= 0) {
-          handBall = i;
-          handPinching = true;
-          grab(i, p);
+        if(i>=0) {
+
+          handBall=i;
+          handPinching=true;
+
+          grabBall(i,handPoint);
+
         }
 
-      } else if (
+      } else if(
         pinching &&
         handPinching &&
-        handBall >= 0
+        handBall>=0
       ) {
 
-        moveBall(handBall, p);
+        moveBall(handBall,handPoint);
 
-      } else if (!pinching && handPinching) {
+      } else if(!pinching && handPinching) {
 
-        if (handBall >= 0) {
+        if(handBall>=0) {
           releaseBall(handBall);
         }
 
-        handBall = -1;
-        handPinching = false;
+        handBall=-1;
+        handPinching=false;
+
       }
 
     } else {
 
-      handPoint = null;
+      // If hand disappears, release the ball safely
+      handPoint=null;
 
-      if (handPinching && handBall >= 0) {
+      if(handPinching && handBall>=0) {
         releaseBall(handBall);
-        handBall = -1;
-        handPinching = false;
       }
+
+      handBall=-1;
+      handPinching=false;
+
     }
+
   }
 
   requestAnimationFrame(trackHands);
+
 }
 
 function stopCamera() {
 
-  handMode = false;
-  handPinching = false;
-  handBall = -1;
-  handPoint = null;
+  handMode=false;
+  handPinching=false;
+  handBall=-1;
+  handPoint=null;
 
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
+  if(cameraStream) {
+    cameraStream.getTracks().forEach(t=>t.stop());
   }
 
-  cameraStream = null;
+  cameraStream=null;
 
-  document.getElementById("camera").style.display = "none";
+  document.getElementById("video").srcObject=null;
 
-  document.getElementById("hand").textContent =
-    "ENABLE HAND TRACKING";
+  document.getElementById("hand").textContent=
+    "✋ ENABLE HAND TRACKING";
+
 }
 
-document.getElementById("hand").onclick = () => {
+document.getElementById("hand").onclick=() => {
 
-  if (handMode) {
+  if(handMode) {
+
     stopCamera();
-    status.textContent = "Hand tracking disabled.";
+
+    status.textContent="Hand tracking disabled.";
+
   } else {
+
     enableHandTracking();
+
   }
+
 };
+
+// ==========================================
+// 8. START
+// ==========================================
 
 updatePositions();
 requestAnimationFrame(animate);
