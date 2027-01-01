@@ -1,0 +1,1112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUMPING JACK — The Little Mechanical Toybox</title>
+
+<style>
+:root {
+  --bg: #071522;
+  --panel: #102638;
+  --cyan: #65eaff;
+  --orange: #ff9c48;
+  --green: #72ff9a;
+  --wood: #c58a4d;
+  --wood-light: #edbd7b;
+  --text: #e8f5f8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Courier New", monospace;
+  overflow-x: hidden;
+}
+
+header {
+  padding: 15px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #254355;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--cyan);
+}
+
+h1 {
+  font-size: clamp(19px, 3vw, 29px);
+  margin: 4px 0;
+  letter-spacing: 5px;
+}
+
+.subtitle {
+  font-size: 10px;
+  color: #809cae;
+  letter-spacing: 2px;
+}
+
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 12px 18px 35px;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: min(68vh, 650px);
+  min-height: 390px;
+  overflow: hidden;
+  border: 1px solid #234154;
+  background: #091c2b;
+  border-radius: 5px;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#toyCanvas { z-index: 1; }
+#handCanvas { z-index: 2; pointer-events: none; }
+
+#cameraVideo {
+  display: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  align-items: center;
+}
+
+button {
+  border: 1px solid #376078;
+  background: #102c40;
+  color: var(--cyan);
+  padding: 12px 17px;
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 1px;
+  transition: .15s;
+}
+
+button:hover {
+  background: #19445b;
+  border-color: var(--cyan);
+}
+
+button.primary {
+  background: #153d4b;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 14px 4px;
+  font-size: 11px;
+  color: #9cb6c5;
+  border-bottom: 1px solid #1c3a4d;
+}
+
+.status span strong {
+  color: var(--cyan);
+  font-weight: normal;
+}
+
+.dot {
+  display: inline-block;
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #60717c;
+  margin-right: 6px;
+}
+
+.dot.active { background: var(--green); }
+.dot.warning { background: var(--orange); }
+
+.pull-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0;
+  font-size: 11px;
+  color: #91aab8;
+}
+
+.bar {
+  height: 5px;
+  width: 180px;
+  background: #183246;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#pullBar {
+  height: 100%;
+  width: 0%;
+  background: var(--orange);
+  transition: width .04s linear;
+}
+
+.education {
+  margin-top: 32px;
+  border-top: 1px solid #294456;
+  padding-top: 20px;
+}
+
+.education h2 {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  margin-bottom: 18px;
+}
+
+.physics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+}
+
+.physics-grid h3 {
+  font-size: 12px;
+  color: var(--orange);
+  letter-spacing: 1px;
+}
+
+.physics-grid p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #91aab8;
+}
+
+.instructions {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #91aab8;
+  margin-top: 20px;
+}
+
+footer {
+  padding: 22px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #557184;
+}
+
+@media(max-width:700px) {
+  .physics-grid { grid-template-columns: repeat(2, 1fr); }
+  .scene { height: 65vh; min-height: 430px; }
+  header { padding: 12px; }
+  .status { gap: 12px; }
+  .bar { width: 100px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="brand">THE LITTLE MECHANICAL TOYBOX</div>
+    <h1>JUMPING JACK</h1>
+    <div class="subtitle">A WOODEN TOY · A LITTLE BIT OF PHYSICS</div>
+  </div>
+  <div class="subtitle">NO. 001</div>
+</header>
+
+<main>
+
+<div class="scene" id="scene">
+  <canvas id="toyCanvas"></canvas>
+  <canvas id="handCanvas"></canvas>
+</div>
+
+<video id="cameraVideo" autoplay playsinline muted></video>
+
+<div class="controls">
+  <button id="cameraBtn" class="primary">ENABLE CAMERA</button>
+  <button id="modeBtn">MOUSE MODE</button>
+  <button id="resetBtn">RESET TOY</button>
+</div>
+
+<div class="status">
+  <span><i class="dot" id="cameraDot"></i>CAMERA: <strong id="cameraStatus">OFF</strong></span>
+  <span><i class="dot" id="handDot"></i>HAND: <strong id="handStatus">NOT DETECTED</strong></span>
+  <span>PINCH: <strong id="pinchStatus">RELEASED</strong></span>
+  <span>INPUT: <strong id="inputStatus">MOUSE</strong></span>
+</div>
+
+<div class="pull-info">
+  <span>PULL DISPLACEMENT</span>
+  <div class="bar"><div id="pullBar"></div></div>
+  <strong id="pullValue">0%</strong>
+</div>
+
+<div class="instructions">
+  <strong style="color:var(--orange)">HOW TO PLAY</strong><br>
+  Mouse: Click and drag the orange string downward.<br>
+  Hand: Enable camera, bring your thumb and index finger together,
+  then move your pinched fingers downwards. Separate your fingers to release!
+</div>
+
+<section class="education">
+  <h2>THE PHYSICS INSIDE THE TOY</h2>
+  <div class="physics-grid">
+    <div>
+      <h3>LEVER</h3>
+      <p>The arms and legs rotate around their joints, acting like simple levers.</p>
+    </div>
+    <div>
+      <h3>PIVOT</h3>
+      <p>Shoulders, elbows, hips and knees provide fixed rotational points.</p>
+    </div>
+    <div>
+      <h3>TENSION</h3>
+      <p>Pulling the string transfers force through the mechanical system.</p>
+    </div>
+    <div>
+      <h3>GRAVITY</h3>
+      <p>Gravity helps the puppet return towards its resting position.</p>
+    </div>
+    <div>
+      <h3>ENERGY TRANSFER</h3>
+      <p>Your hand supplies energy that becomes mechanical movement.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>THE LITTLE MECHANICAL TOYBOX · 2027</footer>
+
+<script type="module">
+import {
+  HandLandmarker,
+  FilesetResolver
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+
+// --------------------------------------------------
+// CANVAS SETUP
+// --------------------------------------------------
+
+const scene = document.getElementById("scene");
+const toyCanvas = document.getElementById("toyCanvas");
+const handCanvas = document.getElementById("handCanvas");
+
+const ctx = toyCanvas.getContext("2d");
+const hctx = handCanvas.getContext("2d");
+
+const video = document.getElementById("cameraVideo");
+
+let W = 0, H = 0, DPR = 1;
+
+function resize() {
+  const rect = scene.getBoundingClientRect();
+  W = rect.width;
+  H = rect.height;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  for (const canvas of [toyCanvas, handCanvas]) {
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+  }
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  hctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+new ResizeObserver(resize).observe(scene);
+resize();
+
+// --------------------------------------------------
+// PHYSICS PARAMETERS
+// --------------------------------------------------
+
+const physics = {
+  displacement: 0,
+  velocity: 0,
+  target: 0,
+
+  stiffness: 22,
+  damping: 8,
+
+  maxPull: 1,
+  angularResponse: 0
+};
+
+// --------------------------------------------------
+// PUPPET COORDINATES
+// --------------------------------------------------
+
+const puppet = {
+  x: W / 2,
+  y: H * 0.43,
+  scale: 1
+};
+
+function updateGeometry() {
+  puppet.x = W / 2;
+  puppet.y = H * 0.42;
+  puppet.scale = Math.min(W / 440, H / 450, 1.18);
+}
+
+// --------------------------------------------------
+// DRAWING UTILITIES
+// --------------------------------------------------
+
+function line(x1,y1,x2,y2,color,width=5) {
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function circle(x,y,r,fill,stroke="#754522",width=2) {
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function woodSegment(x1,y1,x2,y2,width) {
+  line(x1,y1,x2,y2,"#714527",width+5);
+  line(x1,y1,x2,y2,"#bd8248",width);
+  line(x1,y1,x2,y2,"#e4b477",2);
+}
+
+// Draw an articulated wooden limb between two points.
+function limb(ax,ay,bx,by,width=15) {
+  woodSegment(ax,ay,bx,by,width);
+  circle(ax,ay,width*.48,"#e8b779");
+  circle(bx,by,width*.48,"#d89b5b");
+}
+
+// --------------------------------------------------
+// PUPPET RENDERING
+// --------------------------------------------------
+
+function drawPuppet() {
+  updateGeometry();
+
+  const x = puppet.x;
+  const y = puppet.y;
+  const s = puppet.scale;
+
+  const d = physics.displacement;
+  const jump = physics.angularResponse;
+
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(s,s);
+
+  // Floor shadow
+  ctx.beginPath();
+  ctx.ellipse(0,280,85,10,0,0,Math.PI*2);
+  ctx.fillStyle = "rgba(0,0,0,.28)";
+  ctx.fill();
+
+  // String anchor
+  circle(0,-205,9,"#62eaff","#b3f5ff",2);
+
+  // String and handle
+  const stringLength = 85 + d * 95;
+
+  line(0,-205,0,-205+stringLength,"#ff9c48",3);
+
+  circle(0,-205+stringLength,8,
+    "#ff9c48","#ffd2a0",2);
+
+  // Shoulder and hip pivot positions
+  const shoulderY = -85 + jump*5;
+  const hipY = 50 + jump*7;
+
+  // Mechanical linkage angles
+  const armAngle = -0.2 - jump * 1.1;
+  const legAngle = jump * 0.62;
+
+  // Arms: two-segment limbs
+  const armLength = 65;
+  const forearmLength = 55;
+
+  for (const side of [-1,1]) {
+    const sx = side * 28;
+    const sy = shoulderY;
+
+    const elbowX = sx + side * Math.cos(armAngle)*armLength;
+    const elbowY = sy + Math.sin(armAngle)*armLength;
+
+    const handX = elbowX + side*Math.cos(armAngle*.7)*forearmLength;
+    const handY = elbowY + Math.sin(armAngle*.7)*forearmLength;
+
+    limb(sx,sy,elbowX,elbowY,16);
+    limb(elbowX,elbowY,handX,handY,13);
+
+    circle(sx,sy,9,"#ffad58","#ffe0aa");
+    circle(elbowX,elbowY,8,"#f2bd79");
+    circle(handX,handY,9,"#d99c60");
+  }
+
+  // Legs: two-segment articulated legs
+  for (const side of [-1,1]) {
+    const hx = side * 18;
+    const hy = hipY;
+
+    const thighAngle = side * legAngle;
+
+    const kneeX = hx + Math.sin(thighAngle)*68;
+    const kneeY = hy + Math.cos(thighAngle)*68;
+
+    const shinAngle = side * legAngle * .55;
+
+    const footX = kneeX + Math.sin(shinAngle)*60;
+    const footY = kneeY + Math.cos(shinAngle)*60;
+
+    limb(hx,hy,kneeX,kneeY,18);
+    limb(kneeX,kneeY,footX,footY,15);
+
+    circle(hx,hy,9,"#ffae58");
+    circle(kneeX,kneeY,9,"#e9b675");
+    circle(footX,footY,9,"#e1ad71");
+  }
+
+  // Torso
+  ctx.beginPath();
+  ctx.roundRect(-30,-95,60,155,9);
+  ctx.fillStyle = "#b8783e";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#744827";
+  ctx.stroke();
+
+  // Wooden grain details
+  line(-19,-65,19,-65,"#e3ad72",2);
+  line(-18,5,18,5,"#8e562e",2);
+
+  // Central mechanical string linkage
+  line(0,-95,0,55,"#ff9c48",2);
+  circle(0,-65,5,"#63eaff");
+  circle(0,0,5,"#63eaff");
+
+  // Decorative chest screw
+  circle(0,-27,7,"#e9bb79","#754b29");
+  circle(0,-27,2,"#714527");
+
+  // Head
+  circle(0,-132,38,"#dba267","#754522",3);
+
+  // Hair
+  ctx.beginPath();
+  ctx.arc(0,-145,36,Math.PI,Math.PI*2);
+  ctx.fillStyle="#684027";
+  ctx.fill();
+
+  // Eyes
+  circle(-13,-136,3,"#2d2119","none");
+  circle(13,-136,3,"#2d2119","none");
+
+  // Smile
+  ctx.beginPath();
+  ctx.arc(0,-125,9,0.15,Math.PI-.15);
+  ctx.strokeStyle="#784326";
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // Nose
+  circle(0,-131,3,"#bb7846","none");
+
+  // Head cap / hat detail
+  ctx.fillStyle="#e8b87b";
+  ctx.fillRect(-20,-174,40,5);
+
+  ctx.restore();
+}
+
+// --------------------------------------------------
+// BACKGROUND
+// --------------------------------------------------
+
+function drawBackground() {
+  ctx.clearRect(0,0,W,H);
+
+  // Minimal mechanical toybox floor
+  ctx.strokeStyle="rgba(84,160,185,.09)";
+  ctx.lineWidth=1;
+
+  const center=W/2;
+
+  ctx.beginPath();
+  ctx.moveTo(center,0);
+  ctx.lineTo(center,H);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0,H*.83);
+  ctx.lineTo(W,H*.83);
+  ctx.stroke();
+
+  ctx.fillStyle="rgba(101,234,255,.5)";
+  ctx.font="10px monospace";
+  ctx.fillText("PULL STRING ↓",center+20,40);
+
+  ctx.fillStyle="rgba(101,234,255,.35)";
+  ctx.fillText("JUMPING JACK / 001",20,25);
+}
+
+// --------------------------------------------------
+// HAND TRACKING
+// --------------------------------------------------
+
+let landmarker = null;
+let stream = null;
+let cameraRunning = false;
+let handDetected = false;
+let pinchActive = false;
+let lastVideoTime = -1;
+let lastDetection = 0;
+
+let handPoints = null;
+let smoothedPoints = null;
+
+let inputMode = "mouse";
+
+const smoothing = .48;
+const pinchOn = .075;
+const pinchOff = .105;
+
+let handStartY = 0;
+let handPull = 0;
+
+// MediaPipe hand connections
+const connections = [
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],
+  [0,17]
+];
+
+async function initializeLandmarker() {
+  if (landmarker) return landmarker;
+
+  const vision = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+  );
+
+  landmarker = await HandLandmarker.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath:
+        "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      delegate: "GPU"
+    },
+    runningMode: "VIDEO",
+    numHands: 1,
+    minHandDetectionConfidence: .65,
+    minHandPresenceConfidence: .6,
+    minTrackingConfidence: .65
+  });
+
+  return landmarker;
+}
+
+// --------------------------------------------------
+// CAMERA MANAGEMENT
+// --------------------------------------------------
+
+const cameraBtn = document.getElementById("cameraBtn");
+
+cameraBtn.addEventListener("click", async () => {
+  if (cameraRunning) {
+    stopCamera();
+    return;
+  }
+
+  cameraBtn.disabled = true;
+  cameraBtn.textContent = "INITIALISING...";
+
+  try {
+    await initializeLandmarker();
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: "user",
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    cameraRunning = true;
+    inputMode = "hand";
+
+    document.getElementById("inputStatus").textContent = "HAND";
+    document.getElementById("cameraStatus").textContent = "ON";
+    document.getElementById("cameraDot").classList.add("active");
+
+    cameraBtn.textContent = "STOP CAMERA";
+    document.getElementById("modeBtn").textContent = "HAND MODE";
+
+  } catch (error) {
+    console.error(error);
+
+    alert(
+      "Camera could not be started. Please allow camera access and run this page through HTTPS or localhost.\n\n" +
+      error.message
+    );
+
+    stopCamera();
+  } finally {
+    cameraBtn.disabled = false;
+  }
+});
+
+function releaseHand() {
+  pinchActive = false;
+  handDetected = false;
+  handPull = 0;
+  handPoints = null;
+  smoothedPoints = null;
+  physics.target = 0;
+
+  document.getElementById("handStatus").textContent = "NOT DETECTED";
+  document.getElementById("handDot").classList.remove("active");
+  document.getElementById("pinchStatus").textContent = "RELEASED";
+}
+
+function stopCamera() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.pause();
+  video.srcObject = null;
+
+  cameraRunning = false;
+  releaseHand();
+
+  document.getElementById("cameraStatus").textContent = "OFF";
+  document.getElementById("cameraDot").classList.remove("active");
+
+  cameraBtn.textContent = "ENABLE CAMERA";
+  inputMode = "mouse";
+  document.getElementById("inputStatus").textContent = "MOUSE";
+}
+
+// --------------------------------------------------
+// HAND DETECTION AND FILTERING
+// --------------------------------------------------
+
+function detectHand() {
+  if (!cameraRunning || video.readyState < 2) return;
+
+  if (video.currentTime === lastVideoTime) return;
+
+  lastVideoTime = video.currentTime;
+
+  try {
+    const result = landmarker.detectForVideo(
+      video,
+      performance.now()
+    );
+
+    if (!result.landmarks || !result.landmarks.length) {
+      if (handDetected) releaseHand();
+      return;
+    }
+
+    const raw = result.landmarks[0];
+
+    if (!smoothedPoints) {
+      smoothedPoints = raw.map(p => ({
+        x: p.x,
+        y: p.y,
+        z: p.z
+      }));
+    } else {
+      raw.forEach((p,i) => {
+        smoothedPoints[i].x += (p.x-smoothedPoints[i].x)*smoothing;
+        smoothedPoints[i].y += (p.y-smoothedPoints[i].y)*smoothing;
+        smoothedPoints[i].z += (p.z-smoothedPoints[i].z)*smoothing;
+      });
+    }
+
+    handPoints = smoothedPoints;
+    handDetected = true;
+    lastDetection = performance.now();
+
+    document.getElementById("handStatus").textContent = "DETECTED";
+    document.getElementById("handDot").classList.add("active");
+
+    processPinch();
+
+  } catch(error) {
+    console.error("Hand detection error:",error);
+  }
+}
+
+// Convert normalized mirrored-camera coordinates into canvas coordinates.
+function pointToScreen(p) {
+  return {
+    x: (1-p.x)*W,
+    y: p.y*H
+  };
+}
+
+// --------------------------------------------------
+// PINCH DETECTION
+// --------------------------------------------------
+
+function processPinch() {
+  if (!handPoints) return;
+
+  const thumb = handPoints[4];
+  const index = handPoints[8];
+
+  const dx = thumb.x-index.x;
+  const dy = thumb.y-index.y;
+
+  const distance = Math.sqrt(dx*dx+dy*dy);
+
+  if (!pinchActive && distance < pinchOn) {
+    pinchActive = true;
+
+    const midpoint = (thumb.y+index.y)/2;
+    handStartY = midpoint;
+    handPull = 0;
+  }
+
+  if (pinchActive && distance > pinchOff) {
+    pinchActive = false;
+    handPull = 0;
+    physics.target = 0;
+  }
+
+  if (pinchActive) {
+    const midpoint = (thumb.y+index.y)/2;
+
+    // Downward hand motion increases the pull.
+    handPull = Math.max(
+      0,
+      Math.min(1.0,(midpoint-handStartY)*3.2)
+    );
+
+    physics.target = handPull;
+  }
+
+  document.getElementById("pinchStatus").textContent =
+    pinchActive ? "GRABBED" : "RELEASED";
+}
+
+// --------------------------------------------------
+// HAND SKELETON RENDERING
+// --------------------------------------------------
+
+function drawHandSkeleton() {
+  hctx.clearRect(0,0,W,H);
+
+  if (!handPoints || !handDetected) return;
+
+  const points = handPoints.map(pointToScreen);
+
+  // Connecting bones
+  hctx.lineWidth=3;
+  hctx.lineCap="round";
+
+  connections.forEach(([a,b]) => {
+    hctx.beginPath();
+    hctx.moveTo(points[a].x,points[a].y);
+    hctx.lineTo(points[b].x,points[b].y);
+
+    hctx.strokeStyle="rgba(101,234,255,.9)";
+    hctx.stroke();
+  });
+
+  // Palm highlight
+  hctx.beginPath();
+  [0,5,9,13,17].forEach((id,i) => {
+    if (i===0) hctx.moveTo(points[id].x,points[id].y);
+    else hctx.lineTo(points[id].x,points[id].y);
+  });
+
+  hctx.closePath();
+  hctx.fillStyle="rgba(101,234,255,.07)";
+  hctx.fill();
+
+  // All 21 landmarks
+  points.forEach((p,i) => {
+    let color="#b7f5ff";
+    let radius=4;
+
+    if(i===4) {
+      color="#ff9c48";
+      radius=9;
+    }
+
+    if(i===8) {
+      color="#72ff9a";
+      radius=9;
+    }
+
+    hctx.beginPath();
+    hctx.arc(p.x,p.y,radius,0,Math.PI*2);
+    hctx.fillStyle=color;
+    hctx.fill();
+
+    hctx.strokeStyle="#071522";
+    hctx.lineWidth=1.5;
+    hctx.stroke();
+  });
+
+  // Thumb-index pinch indicator
+  const thumb=points[4];
+  const index=points[8];
+
+  hctx.beginPath();
+  hctx.moveTo(thumb.x,thumb.y);
+  hctx.lineTo(index.x,index.y);
+
+  hctx.strokeStyle=pinchActive ? "#72ff9a" : "#ff9c48";
+  hctx.lineWidth=pinchActive ? 5 : 3;
+  hctx.stroke();
+
+  const mx=(thumb.x+index.x)/2;
+  const my=(thumb.y+index.y)/2;
+
+  hctx.beginPath();
+  hctx.arc(mx,my,pinchActive?12:7,0,Math.PI*2);
+  hctx.strokeStyle=pinchActive?"#72ff9a":"#ff9c48";
+  hctx.lineWidth=2;
+  hctx.stroke();
+
+  // Status label
+  hctx.font="11px monospace";
+  hctx.fillStyle=pinchActive?"#72ff9a":"#65eaff";
+  hctx.fillText(
+    pinchActive?"STRING GRABBED":"HAND TRACKED",
+    Math.max(8,Math.min(W-140,mx+15)),
+    Math.max(18,my-18)
+  );
+}
+
+// --------------------------------------------------
+// MOUSE INTERACTION
+// --------------------------------------------------
+
+let mouseDown = false;
+let mouseStartY = 0;
+
+function getMousePosition(e) {
+  const rect=scene.getBoundingClientRect();
+  return {
+    x:e.clientX-rect.left,
+    y:e.clientY-rect.top
+  };
+}
+
+function stringPosition() {
+  return {
+    x:W/2,
+    y:puppet.y*0.42 + 85*puppet.scale
+  };
+}
+
+toyCanvas.addEventListener("pointerdown",e => {
+  if(inputMode!=="mouse" || cameraRunning) return;
+
+  const p=getMousePosition(e);
+  const string=stringPosition();
+
+  if(Math.hypot(p.x-string.x,p.y-string.y)<100) {
+    mouseDown=true;
+    mouseStartY=p.y;
+    toyCanvas.setPointerCapture(e.pointerId);
+  }
+});
+
+toyCanvas.addEventListener("pointermove",e => {
+  if(!mouseDown || inputMode!=="mouse") return;
+
+  const p=getMousePosition(e);
+
+  physics.target=Math.max(
+    0,
+    Math.min(1,(p.y-mouseStartY)/120)
+  );
+
+  document.getElementById("pinchStatus").textContent="GRABBED";
+});
+
+function releaseMouse() {
+  if(mouseDown) {
+    mouseDown=false;
+    physics.target=0;
+    document.getElementById("pinchStatus").textContent="RELEASED";
+  }
+}
+
+toyCanvas.addEventListener("pointerup",releaseMouse);
+toyCanvas.addEventListener("pointercancel",releaseMouse);
+toyCanvas.addEventListener("lostpointercapture",releaseMouse);
+
+// --------------------------------------------------
+// MODE AND RESET
+// --------------------------------------------------
+
+document.getElementById("modeBtn").addEventListener("click",()=>{
+  if(cameraRunning) {
+    inputMode="hand";
+  } else {
+    inputMode="mouse";
+  }
+
+  document.getElementById("inputStatus").textContent=
+    inputMode.toUpperCase();
+});
+
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  physics.displacement=0;
+  physics.velocity=0;
+  physics.target=0;
+  physics.angularResponse=0;
+
+  mouseDown=false;
+  handPull=0;
+  pinchActive=false;
+
+  document.getElementById("pinchStatus").textContent="RELEASED";
+});
+
+// --------------------------------------------------
+// MECHANICAL PHYSICS
+// --------------------------------------------------
+
+function updatePhysics(dt) {
+  // Spring-damper system:
+  // acceleration = stiffness * displacement error - damping * velocity
+
+  const acceleration =
+    physics.stiffness*(physics.target-physics.displacement)
+    - physics.damping*physics.velocity;
+
+  physics.velocity+=acceleration*dt;
+  physics.displacement+=physics.velocity*dt;
+
+  physics.displacement=Math.max(
+    0,
+    Math.min(1,physics.displacement)
+  );
+
+  // The puppet's body follows the string displacement.
+  physics.angularResponse +=
+    (physics.displacement-physics.angularResponse)
+    * Math.min(1,dt*9);
+}
+
+// --------------------------------------------------
+// INTERFACE UPDATES
+// --------------------------------------------------
+
+function updateInterface() {
+  const value=Math.round(physics.displacement*100);
+
+  document.getElementById("pullBar").style.width=value+"%";
+  document.getElementById("pullValue").textContent=value+"%";
+}
+
+// --------------------------------------------------
+// MAIN ANIMATION LOOP
+// --------------------------------------------------
+
+let previousTime=0;
+let animationFrame=null;
+
+function animate(time) {
+  const dt=Math.min((time-previousTime)/1000||0,.033);
+  previousTime=time;
+
+  detectHand();
+
+  // If tracking disappears, the string must release.
+  if(cameraRunning && performance.now()-lastDetection>500) {
+    if(handDetected) releaseHand();
+  }
+
+  // Use mouse or hand input, never both simultaneously.
+  if(inputMode==="mouse" && cameraRunning) {
+    physics.target=0;
+  }
+
+  updatePhysics(dt);
+
+  drawBackground();
+  drawPuppet();
+  drawHandSkeleton();
+  updateInterface();
+
+  animationFrame=requestAnimationFrame(animate);
+}
+
+if(!animationFrame) {
+  animationFrame=requestAnimationFrame(animate);
+}
+
+// --------------------------------------------------
+// CLEANUP
+// --------------------------------------------------
+
+window.addEventListener("pagehide",()=>{
+  stopCamera();
+
+  if(animationFrame) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame=null;
+  }
+
+  if(landmarker) {
+    landmarker.close();
+    landmarker=null;
+  }
+});
+
+</script>
+</body>
+</html>
