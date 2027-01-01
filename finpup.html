@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TWO-HANDED MARIONETTES | The Little Mechanical Toybox</title>
+<title>THE MARIONETTE — Two Stick Control</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
@@ -12,458 +12,262 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#10151d;color:#eee;
-  font-family:Georgia,serif;overflow:hidden;
+ margin:0;background:#111820;color:#eee;
+ font-family:Georgia,serif;overflow:hidden;
 }
 header{
-  height:65px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 24px;
-  border-bottom:1px solid #303640;
+ height:65px;padding:0 22px;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #39414b;
 }
-h1{font-size:18px;letter-spacing:3px;margin:0}
-header span{font:11px Arial;color:#a8b2c0;letter-spacing:2px}
+h1{font-size:16px;letter-spacing:3px;margin:0}
+header span{font:10px Arial;letter-spacing:2px;color:#9caabb}
 main{height:calc(100vh - 65px);display:flex;flex-direction:column}
-#stage{position:relative;flex:1;min-height:0}
-canvas{width:100%;height:100%;display:block}
-#cameraBox{
- position:absolute;right:16px;top:16px;
- width:190px;border:1px solid #697585;
- background:#10151d;border-radius:8px;overflow:hidden;
+#stage{flex:1;position:relative;min-height:0}
+canvas#scene{width:100%;height:100%;display:block}
+#previewBox{
+ position:absolute;right:15px;top:15px;width:175px;
+ border:1px solid #637080;background:#18212b;
 }
-#cameraBox video{display:none}
-#cameraPreview{width:100%;display:block;transform:scaleX(-1)}
-.cameraLabel{
- padding:7px 9px;font:10px Arial;letter-spacing:1px;
- color:#cbd4df;background:#202a36;
+#video{display:none}
+#preview{width:100%;display:block;transform:scaleX(-1)}
+#previewBox div{
+ padding:6px;font:10px Arial;letter-spacing:1px;
+ color:#b9c7d5;
 }
-#bottom{
- min-height:92px;border-top:1px solid #303640;
+#panel{
+ min-height:90px;border-top:1px solid #39414b;
  display:flex;align-items:center;justify-content:space-between;
- padding:12px 24px;gap:15px;
+ padding:12px 22px;gap:12px;
 }
+.controls{display:flex;gap:9px;flex-wrap:wrap}
 button{
- background:#c18a42;color:#151515;border:0;
- padding:12px 20px;font-weight:bold;cursor:pointer;
- letter-spacing:1px;border-radius:3px;
+ border:0;padding:12px 16px;
+ background:#bc8746;color:#161616;
+ font-weight:bold;letter-spacing:1px;cursor:pointer;
 }
-button:disabled{opacity:.5}
-#status{font:12px Arial;color:#b5c2d0}
-.legend{font:11px Arial;color:#aab4c1;line-height:1.8}
-@media(max-width:650px){
- header{padding:0 12px}
- h1{font-size:13px}
- #cameraBox{width:115px}
- #bottom{padding:10px;flex-wrap:wrap}
+button:disabled{opacity:.4;cursor:default}
+#status{font:12px Arial;color:#aab8c8;margin-top:8px}
+.info{font:10px Arial;color:#9daabb;line-height:1.8}
+@media(max-width:600px){
+ header{padding:0 10px}
+ h1{font-size:11px}
+ header span{font-size:8px}
+ #previewBox{width:115px}
+ #panel{padding:8px;flex-wrap:wrap}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <h1>THE LITTLE MECHANICAL TOYBOX</h1>
-  <span>TWO-HANDED MARIONETTES / 001</span>
+ <h1>THE LITTLE MECHANICAL TOYBOX</h1>
+ <span>MARIONETTE 002 / TWO-STICK CONTROL</span>
 </header>
 
 <main>
-<div id="stage">
-  <canvas id="world"></canvas>
+ <div id="stage">
+  <canvas id="scene"></canvas>
 
-  <div id="cameraBox">
-    <video id="video" playsinline></video>
-    <canvas id="cameraPreview" width="480" height="360"></canvas>
-    <div class="cameraLabel">LIVE HAND TRACKING</div>
+  <div id="previewBox">
+   <video id="video" playsinline></video>
+   <canvas id="preview" width="480" height="360"></canvas>
+   <div>LIVE TWO-HAND TRACKING</div>
   </div>
-</div>
+ </div>
 
-<div id="bottom">
+ <div id="panel">
   <div>
+   <div class="controls">
     <button id="start">ACTIVATE CAMERA</button>
-    <div id="status">Camera inactive · Awaiting permission</div>
+    <button id="calibrate" disabled>CALIBRATE STRINGS</button>
+   </div>
+   <div id="status">Waiting for camera activation.</div>
   </div>
-  <div class="legend">
-    THUMB — LEFT LEG &nbsp; INDEX — LEFT ARM<br>
-    MIDDLE — HEAD &nbsp; RING — RIGHT ARM &nbsp; LITTLE — RIGHT LEG
+  <div class="info">
+   LEFT HAND — LEFT CONTROL STICK<br>
+   RIGHT HAND — RIGHT CONTROL STICK<br>
+   LIFT / LOWER / TILT / ROTATE
   </div>
-</div>
+ </div>
 </main>
 
 <script>
-const canvas=document.getElementById("world");
+// =====================================================
+// TWO-STICK MARIONETTE
+// Webcam-driven marionette mechanics
+// =====================================================
+
+const canvas=document.getElementById("scene");
 const ctx=canvas.getContext("2d");
-const preview=document.getElementById("cameraPreview");
+const preview=document.getElementById("preview");
 const pctx=preview.getContext("2d");
 const video=document.getElementById("video");
-const statusText=document.getElementById("status");
+
+const status=document.getElementById("status");
 const startButton=document.getElementById("start");
+const calibrateButton=document.getElementById("calibrate");
 
 let W=1200,H=750;
-let hands=[];
+let tracker,camera;
 let active=false;
-let lastTime=0;
+let trackedHands=[];
+let calibrated=false;
+let previousTime=0;
 
-const fingerNames=["THUMB","INDEX","MIDDLE","RING","LITTLE"];
-const colors=["#e9a85a","#65b8ed","#e9d47b","#dc8a9d","#91c99b"];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
 
 function resize(){
- const r=canvas.getBoundingClientRect();
+ const rect=canvas.getBoundingClientRect();
  const dpr=Math.min(devicePixelRatio||1,2);
- canvas.width=r.width*dpr;
- canvas.height=r.height*dpr;
- W=r.width;H=r.height;
+
+ canvas.width=rect.width*dpr;
+ canvas.height=rect.height*dpr;
+
+ W=rect.width;
+ H=rect.height;
+
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 window.addEventListener("resize",resize);
 resize();
 
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function lerp(a,b,t){return a+(b-a)*t}
+// -----------------------------------------------------
+// WORLD
+// -----------------------------------------------------
 
-function dist(a,b){
- return Math.hypot(a.x-b.x,a.y-b.y);
-}
+const puppet={
+ x:0,
+ y:0,
+ armL:{angle:-.55,velocity:0,restLength:0},
+ armR:{angle:.55,velocity:0,restLength:0},
+ legL:{angle:-.10,velocity:0,restLength:0},
+ legR:{angle:.10,velocity:0,restLength:0},
+ bodyBob:0
+};
 
-// Each puppet has five independent mechanical controls.
-function createPuppet(x,side){
- return{
-  x,side,
-  tension:[0,0,0,0,0],
-  velocity:[0,0,0,0,0],
-  movement:[0,0,0,0,0],
-  bodyBob:0,
-  phase:Math.random()*6,
-  color:side==="LEFT"?"#b47a40":"#c49a5b"
- };
-}
-
-const puppets=[
- createPuppet(0,"LEFT"),
- createPuppet(0,"RIGHT")
+const controls=[
+ {name:"LEFT",center:null,angle:0,valid:false},
+ {name:"RIGHT",center:null,angle:0,valid:false}
 ];
 
-function geometry(){
- const unit=Math.min(W/1200,H/750);
+const mechanics={
+ stiffness:22,
+ damping:5.5,
+ gravity:8,
+ maxForce:40,
+ rodLength:115,
+ slack:8
+};
+
+function dimensions(){
+ const s=Math.min(W/1200,H/750);
+ puppet.x=W*.5;
+ puppet.y=H*.40;
+
  return{
-  unit,
-  ground:H*.88,
-  puppetY:H*.43,
-  leftX:W*.32,
-  rightX:W*.68
+  s,
+  top:H*.13,
+  floor:H*.89,
+  shoulderY:puppet.y,
+  hipY:puppet.y+155*s,
+  headY:puppet.y-66*s
  };
 }
 
-// Finger extension estimation.
-// Each finger gets its own independent value.
-function getExtension(lm,index){
- const wrist=lm[0];
- const palm=dist(lm[0],lm[9]);
+// -----------------------------------------------------
+// HAND TRACKING
+// -----------------------------------------------------
 
- if(palm<0.001)return 0;
+function getPalm(lm){
+ // Palm centre, avoiding the fingertips.
+ const indices=[0,5,9,13,17];
+ let x=0,y=0;
 
- let ratio;
+ indices.forEach(i=>{
+  x+=lm[i].x;
+  y+=lm[i].y;
+ });
 
- if(index===0){
-  ratio=dist(lm[4],lm[5])/palm;
-  return clamp((ratio-0.55)/0.65,0,1);
+ return{x:x/indices.length,y:y/indices.length};
+}
+
+function getHandAngle(lm){
+ // Direction across the palm.
+ const a=lm[5];
+ const b=lm[17];
+
+ // Mirror X for the displayed selfie coordinate system.
+ return Math.atan2(
+  (b.y-a.y)*H,
+  (1-b.x-(1-a.x))*W
+ );
+}
+
+function mapHand(lm){
+ const p=getPalm(lm);
+
+ return{
+  x:(1-p.x)*W,
+  y:p.y*H,
+  angle:getHandAngle(lm),
+  landmarks:lm
+ };
+}
+
+function onResults(results){
+ trackedHands=[];
+
+ if(results.multiHandLandmarks){
+  results.multiHandLandmarks.forEach(lm=>{
+   trackedHands.push(mapHand(lm));
+  });
  }
 
- const mcp=[5,9,13,17][index-1];
- const pip=[6,10,14,18][index-1];
- const tip=[8,12,16,20][index-1];
+ // Sort by displayed horizontal position.
+ trackedHands.sort((a,b)=>a.x-b.x);
 
- ratio=dist(lm[tip],lm[mcp])/palm;
+ // Assign leftmost visible hand to left control.
+ // Assign rightmost visible hand to right control.
+ trackedHands.slice(0,2).forEach((hand,i)=>{
+  const control=controls[i];
 
- // Folded finger = low pull.
- // Extended finger = high pull.
- return clamp((ratio-1.05)/0.85,0,1);
-}
-
-function drawBackground(){
- ctx.fillStyle="#141b25";
- ctx.fillRect(0,0,W,H);
-
- // Theatre backdrop
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#1a2532");
- g.addColorStop(1,"#10151d");
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
-
- // Subtle stage floor
- ctx.fillStyle="#20232a";
- ctx.fillRect(0,H*.88,W,H*.12);
-
- ctx.strokeStyle="#3a414b";
- ctx.lineWidth=1;
- ctx.beginPath();
- ctx.moveTo(0,H*.88);
- ctx.lineTo(W,H*.88);
- ctx.stroke();
-
- // Labels
- ctx.font="11px Arial";
- ctx.fillStyle="#8e9baa";
- ctx.textAlign="center";
- ctx.fillText("MARIONETTE A · LEFT HAND",W*.32,35);
- ctx.fillText("MARIONETTE B · RIGHT HAND",W*.68,35);
-}
-
-function drawString(a,b,color,tension){
- ctx.beginPath();
- ctx.moveTo(a.x,a.y);
-
- // Slight natural sag when released.
- const dx=b.x-a.x;
- const dy=b.y-a.y;
- const sag=(1-tension)*Math.min(35,Math.abs(dx)*.06+12);
-
- ctx.quadraticCurveTo(
-  a.x+dx*.5,
-  a.y+dy*.5+sag,
-  b.x,b.y
- );
-
- ctx.strokeStyle=color;
- ctx.lineWidth=1.5+tension*1.5;
- ctx.globalAlpha=.65+tension*.35;
- ctx.stroke();
- ctx.globalAlpha=1;
-}
-
-function drawJoint(x,y,r){
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fillStyle="#a77742";
- ctx.fill();
- ctx.strokeStyle="#e4bd7f";
- ctx.lineWidth=1.5;
- ctx.stroke();
-
- ctx.beginPath();
- ctx.arc(x,y,r*.35,0,Math.PI*2);
- ctx.fillStyle="#38251a";
- ctx.fill();
-}
-
-function drawLimb(a,b,width,color){
- ctx.beginPath();
- ctx.moveTo(a.x,a.y);
- ctx.lineTo(b.x,b.y);
- ctx.lineWidth=width;
- ctx.lineCap="round";
- ctx.strokeStyle="#271b14";
- ctx.stroke();
-
- ctx.beginPath();
- ctx.moveTo(a.x,a.y);
- ctx.lineTo(b.x,b.y);
- ctx.lineWidth=width*.72;
- ctx.lineCap="round";
- ctx.strokeStyle=color;
- ctx.stroke();
-}
-
-function drawPuppet(p,index,g){
- const x=index===0?g.leftX:g.rightX;
- const baseY=g.puppetY;
- const scale=Math.min(W/1200,H/750)*.92;
-
- const m=p.movement;
- const bob=p.bodyBob;
-
- const hipY=baseY+180*scale+bob;
- const shoulderY=baseY+30*scale+bob;
-
- // Control bar
- const barY=baseY-170*scale;
-
- ctx.lineWidth=10*scale;
- ctx.lineCap="round";
- ctx.strokeStyle="#a87942";
- ctx.beginPath();
- ctx.moveTo(x-125*scale,barY);
- ctx.lineTo(x+125*scale,barY);
- ctx.stroke();
-
- drawJoint(x,barY,8*scale);
-
- // Mechanical limb positions
- const leftShoulder={
-  x:x-42*scale,
-  y:shoulderY
- };
- const rightShoulder={
-  x:x+42*scale,
-  y:shoulderY
- };
-
- const leftElbow={
-  x:x-78*scale-m[1]*32*scale,
-  y:shoulderY+65*scale-m[1]*35*scale
- };
-
- const rightElbow={
-  x:x+78*scale+m[3]*32*scale,
-  y:shoulderY+65*scale-m[3]*35*scale
- };
-
- const leftHand={
-  x:leftElbow.x-10*scale,
-  y:leftElbow.y+55*scale
- };
-
- const rightHand={
-  x:rightElbow.x+10*scale,
-  y:rightElbow.y+55*scale
- };
-
- const leftHip={x:x-22*scale,y:hipY};
- const rightHip={x:x+22*scale,y:hipY};
-
- const leftKnee={
-  x:x-28*scale-m[0]*35*scale,
-  y:hipY+90*scale-m[0]*28*scale
- };
-
- const rightKnee={
-  x:x+28*scale+m[4]*35*scale,
-  y:hipY+90*scale-m[4]*28*scale
- };
-
- const leftFoot={x:leftKnee.x-7*scale,y:leftKnee.y+70*scale};
- const rightFoot={x:rightKnee.x+7*scale,y:rightKnee.y+70*scale};
-
- // Head
- const headX=x+m[2]*22*scale;
- const headY=baseY-45*scale+m[2]*-18*scale+bob;
-
- const head={x:headX,y:headY};
- const neck={x:x,y:baseY+5*scale+bob};
-
- // String attachment locations
- const anchors=[
-  leftKnee,
-  leftHand,
-  {x:headX,y:headY-28*scale},
-  rightHand,
-  rightKnee
- ];
-
- // Strings connect to the actual tracked fingertips.
- // The tracking position is mapped to the scene.
- const handData=hands[index];
-
- for(let i=0;i<5;i++){
-  let start;
-
-  if(handData){
-   const tipIndex=[4,8,12,16,20][i];
-   const lm=handData.landmarks[tipIndex];
-
-   start={
-    x:(1-lm.x)*W,
-    y:lm.y*H
-   };
+  if(!control.center){
+   control.center={x:hand.x,y:hand.y};
   }else{
-   // Keep the physical string visible before a hand is detected.
-   start={
-    x:x+(i-2)*35*scale,
-    y:barY-40*scale
-   };
+   control.center.x=lerp(control.center.x,hand.x,.38);
+   control.center.y=lerp(control.center.y,hand.y,.38);
   }
 
-  drawString(start,anchors[i],colors[i],p.tension[i]);
- }
+  control.angle=lerpAngle(control.angle,hand.angle,.30);
+  control.valid=true;
+ });
 
- // Legs
- drawLimb(leftHip,leftKnee,20*scale,"#b17a42");
- drawLimb(leftKnee,leftFoot,14*scale,"#85562f");
- drawLimb(rightHip,rightKnee,20*scale,"#b17a42");
- drawLimb(rightKnee,rightFoot,14*scale,"#85562f");
+ controls.forEach((c,i)=>{
+  if(i>=trackedHands.length)c.valid=false;
+ });
 
- // Feet
- drawLimb(leftFoot,{x:leftFoot.x+20*scale,y:leftFoot.y},13*scale,"#6f4728");
- drawLimb(rightFoot,{x:rightFoot.x+20*scale,y:rightFoot.y},13*scale,"#6f4728");
-
- // Arms
- drawLimb(leftShoulder,leftElbow,17*scale,"#c08a4c");
- drawLimb(leftElbow,leftHand,13*scale,"#8b592e");
- drawLimb(rightShoulder,rightElbow,17*scale,"#c08a4c");
- drawLimb(rightElbow,rightHand,13*scale,"#8b592e");
-
- // Torso
- ctx.beginPath();
- ctx.ellipse(x,baseY+95*scale+bob,
-  45*scale,72*scale,0,0,Math.PI*2);
- ctx.fillStyle="#85552e";
- ctx.fill();
- ctx.lineWidth=3*scale;
- ctx.strokeStyle="#d0a16a";
- ctx.stroke();
-
- // Chest decoration
- ctx.beginPath();
- ctx.moveTo(x,baseY+35*scale+bob);
- ctx.lineTo(x,baseY+150*scale+bob);
- ctx.strokeStyle="#d5ad7b";
- ctx.lineWidth=2*scale;
- ctx.stroke();
-
- // Neck
- drawLimb(neck,{x:x,y:baseY+35*scale+bob},13*scale,"#c08a4c");
-
- // Head
- ctx.beginPath();
- ctx.ellipse(head.x,head.y,34*scale,41*scale,
-  m[2]*.12,0,Math.PI*2);
- ctx.fillStyle="#d4a46d";
- ctx.fill();
- ctx.lineWidth=2*scale;
- ctx.strokeStyle="#714725";
- ctx.stroke();
-
- // Face
- for(const side of [-1,1]){
-  ctx.beginPath();
-  ctx.arc(head.x+side*12*scale,head.y-5*scale,
-   3*scale,0,Math.PI*2);
-  ctx.fillStyle="#302016";
-  ctx.fill();
- }
-
- ctx.beginPath();
- ctx.arc(head.x,head.y+13*scale,
-  10*scale,.15,Math.PI-.15);
- ctx.strokeStyle="#754323";
- ctx.lineWidth=1.5*scale;
- ctx.stroke();
-
- // Mechanical joints
- [
-  leftShoulder,rightShoulder,
-  leftElbow,rightElbow,
-  leftHip,rightHip,
-  leftKnee,rightKnee
- ].forEach(v=>drawJoint(v.x,v.y,7*scale));
-
- // Hand and foot markers
- [leftHand,rightHand].forEach(v=>drawJoint(v.x,v.y,6*scale));
-
- // String attachment labels
- ctx.font=`${9*scale}px Arial`;
- ctx.fillStyle="#d5d9df";
- ctx.textAlign="center";
- ctx.fillText("FIVE STRING CONTROL",x,barY-18*scale);
+ drawPreview(results);
+ updateStatus();
 }
 
-function drawHands(){
- if(!hands.length)return;
+function lerpAngle(a,b,t){
+ let d=(b-a+Math.PI*3)%(Math.PI*2)-Math.PI;
+ return a+d*t;
+}
 
- hands.forEach((hand,hi)=>{
-  const lm=hand.landmarks;
-  const mirror=1;
+function drawPreview(results){
+ pctx.clearRect(0,0,480,360);
+ pctx.save();
 
-  // Hand skeleton connections
-  const connections=[
+ if(results.image){
+  pctx.drawImage(results.image,0,0,480,360);
+ }
+
+ if(results.multiHandLandmarks){
+  const lines=[
    [0,1],[1,2],[2,3],[3,4],
    [0,5],[5,6],[6,7],[7,8],
    [5,9],[9,10],[10,11],[11,12],
@@ -472,167 +276,591 @@ function drawHands(){
    [0,17]
   ];
 
-  connections.forEach(([a,b])=>{
-   ctx.beginPath();
-   ctx.moveTo((1-lm[a].x)*W,lm[a].y*H);
-   ctx.lineTo((1-lm[b].x)*W,lm[b].y*H);
-   ctx.strokeStyle=hi===0?"#65b8ed":"#e9a85a";
-   ctx.lineWidth=2;
-   ctx.stroke();
-  });
-
-  lm.forEach((point,i)=>{
-   ctx.beginPath();
-   ctx.arc((1-point.x)*W,point.y*H,
-    [4,8,12,16,20].includes(i)?5:2.5,0,Math.PI*2);
-   ctx.fillStyle=[4,8,12,16,20].includes(i)
-    ?colors[[4,8,12,16,20].indexOf(i)]
-    :"#f0f2f5";
-   ctx.fill();
-  });
-
-  ctx.font="12px Arial";
-  ctx.fillStyle=hi===0?"#65b8ed":"#e9a85a";
-  ctx.fillText(
-   hi===0?"LEFT HAND":"RIGHT HAND",
-   (1-lm[0].x)*W,
-   lm[0].y*H+25
-  );
- });
-}
-
-function update(dt){
- puppets.forEach((p,index)=>{
-  const hand=hands[index];
-
-  for(let i=0;i<5;i++){
-   const target=hand
-    ?getExtension(hand.landmarks,i)
-    :0;
-
-   // Smooth mechanical tension.
-   const stiffness=12;
-   const damping=5;
-
-   const acceleration=
-    (target-p.tension[i])*stiffness-
-    p.velocity[i]*damping;
-
-   p.velocity[i]+=acceleration*dt;
-   p.tension[i]+=p.velocity[i]*dt;
-   p.tension[i]=clamp(p.tension[i],0,1);
-   p.movement[i]=p.tension[i];
-  }
-
-  p.bodyBob=Math.sin(performance.now()*.002+p.phase)*1.5;
- });
-}
-
-function render(time){
- requestAnimationFrame(render);
-
- const dt=Math.min((time-lastTime)/1000||0,.04);
- lastTime=time;
-
- const g=geometry();
-
- update(dt);
- drawBackground();
-
- // Draw both puppets.
- drawPuppet(puppets[0],0,g);
- drawPuppet(puppets[1],1,g);
-
- // Draw live tracked hand skeletons above the puppets.
- drawHands();
-
- // Stage information
- ctx.textAlign="center";
- ctx.fillStyle="#8793a2";
- ctx.font="11px Arial";
- ctx.fillText(
-  active?"LIVE MECHANICAL CONTROL":"ACTIVATE CAMERA TO BEGIN",
-  W/2,H-15
- );
-}
-
-requestAnimationFrame(render);
-
-// ---------------- MEDIAPIPE ----------------
-
-let tracker;
-
-function onResults(results){
- hands=[];
-
- if(results.multiHandLandmarks){
-  for(let i=0;i<results.multiHandLandmarks.length;i++){
-   const label=results.multiHandedness?.[i]?.label;
-
-   // MediaPipe labels refer to the mirrored selfie view.
-   // Correct assignment for the mirrored canvas display.
-   const side=label==="Right"?0:1;
-
-   hands[side]={
-    landmarks:results.multiHandLandmarks[i]
-   };
-  }
- }
-
- // Draw camera preview and skeleton.
- pctx.save();
- pctx.clearRect(0,0,480,360);
-
- if(results.image){
-  pctx.translate(480,0);
-  pctx.scale(-1,1);
-  pctx.drawImage(results.image,0,0,480,360);
- }
-
- if(results.multiHandLandmarks){
   results.multiHandLandmarks.forEach((lm)=>{
-   const connections=[
-    [0,1],[1,2],[2,3],[3,4],
-    [0,5],[5,6],[6,7],[7,8],
-    [5,9],[9,10],[10,11],[11,12],
-    [9,13],[13,14],[14,15],[15,16],
-    [13,17],[17,18],[18,19],[19,20],
-    [0,17]
-   ];
-
-   pctx.strokeStyle="#64e6bd";
+   pctx.strokeStyle="#65e4b8";
    pctx.lineWidth=3;
 
-   connections.forEach(([a,b])=>{
+   lines.forEach(([a,b])=>{
     pctx.beginPath();
     pctx.moveTo(lm[a].x*480,lm[a].y*360);
     pctx.lineTo(lm[b].x*480,lm[b].y*360);
     pctx.stroke();
    });
 
-   lm.forEach((pt,i)=>{
+   lm.forEach((p,i)=>{
     pctx.beginPath();
-    pctx.arc(pt.x*480,pt.y*360,4,0,Math.PI*2);
-    pctx.fillStyle=[4,8,12,16,20].includes(i)
-     ?"orange":"#ffffff";
+    pctx.arc(p.x*480,p.y*360,3.5,0,Math.PI*2);
+    pctx.fillStyle=[0,5,9,13,17].includes(i)
+      ?"#ffbc62":"white";
     pctx.fill();
    });
   });
  }
 
  pctx.restore();
-
- statusText.textContent=
-  hands.length===2?"Two hands detected · Ten strings active":
-  hands.length===1?"One hand detected · Five strings active":
-  "Camera running · Show your hands";
 }
 
-async function activate(){
- if(active)return;
+function updateStatus(){
+ const count=trackedHands.length;
 
+ if(count===2){
+  status.textContent=calibrated
+   ?"Both hands detected · Strings active"
+   :"Both hands detected · Ready to calibrate";
+ }else if(count===1){
+  status.textContent="One hand detected · Show your other hand";
+ }else{
+  status.textContent="Searching for both hands...";
+ }
+
+ calibrateButton.disabled=count!==2;
+}
+
+// -----------------------------------------------------
+// CONTROL STICKS
+// -----------------------------------------------------
+
+function rodEndpoints(control){
+ if(!control.center)return null;
+
+ const len=mechanics.rodLength/2;
+
+ const dx=Math.cos(control.angle)*len;
+ const dy=Math.sin(control.angle)*len;
+
+ return{
+  a:{x:control.center.x-dx,y:control.center.y-dy},
+  b:{x:control.center.x+dx,y:control.center.y+dy},
+  center:control.center
+ };
+}
+
+function drawRod(control,color,label){
+ if(!control.valid||!control.center)return;
+
+ const e=rodEndpoints(control);
+
+ // Main wooden stick
+ ctx.save();
+ ctx.lineCap="round";
+
+ ctx.beginPath();
+ ctx.moveTo(e.a.x,e.a.y);
+ ctx.lineTo(e.b.x,e.b.y);
+ ctx.lineWidth=13;
+ ctx.strokeStyle="#402718";
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(e.a.x,e.a.y);
+ ctx.lineTo(e.b.x,e.b.y);
+ ctx.lineWidth=8;
+ ctx.strokeStyle="#b67c40";
+ ctx.stroke();
+
+ // Wood grain
+ ctx.beginPath();
+ ctx.moveTo(e.a.x,e.a.y-1);
+ ctx.lineTo(e.b.x,e.b.y-1);
+ ctx.lineWidth=1;
+ ctx.strokeStyle="#e1b77d";
+ ctx.stroke();
+
+ // End caps
+ [e.a,e.b].forEach(p=>{
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,7,0,Math.PI*2);
+  ctx.fillStyle="#dfb576";
+  ctx.fill();
+ });
+
+ // Grip point
+ ctx.beginPath();
+ ctx.arc(e.center.x,e.center.y,10,0,Math.PI*2);
+ ctx.fillStyle=color;
+ ctx.fill();
+
+ ctx.font="11px Arial";
+ ctx.textAlign="center";
+ ctx.fillStyle=color;
+ ctx.fillText(label,e.center.x,e.center.y-20);
+
+ ctx.restore();
+}
+
+// -----------------------------------------------------
+// PUPPET GEOMETRY
+// -----------------------------------------------------
+
+function pointFromAngle(origin,length,angle){
+ return{
+  x:origin.x+Math.sin(angle)*length,
+  y:origin.y+Math.cos(angle)*length
+ };
+}
+
+function drawLimb(a,b,width,color){
+ ctx.beginPath();
+ ctx.moveTo(a.x,a.y);
+ ctx.lineTo(b.x,b.y);
+ ctx.lineWidth=width+3;
+ ctx.lineCap="round";
+ ctx.strokeStyle="#392519";
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(a.x,a.y);
+ ctx.lineTo(b.x,b.y);
+ ctx.lineWidth=width;
+ ctx.lineCap="round";
+ ctx.strokeStyle=color;
+ ctx.stroke();
+}
+
+function joint(p,r){
+ ctx.beginPath();
+ ctx.arc(p.x,p.y,r,0,Math.PI*2);
+ ctx.fillStyle="#6d472b";
+ ctx.fill();
+
+ ctx.lineWidth=2;
+ ctx.strokeStyle="#d7a96b";
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(p.x,p.y,r*.32,0,Math.PI*2);
+ ctx.fillStyle="#e1b77d";
+ ctx.fill();
+}
+
+function drawHead(x,y,s){
+ // Neck
+ drawLimb(
+  {x,y:y+27*s},
+  {x,y:y+48*s},
+  13*s,"#a66d39"
+ );
+
+ ctx.beginPath();
+ ctx.ellipse(x,y,34*s,40*s,0,0,Math.PI*2);
+ ctx.fillStyle="#d3a16a";
+ ctx.fill();
+
+ ctx.strokeStyle="#80522e";
+ ctx.lineWidth=2*s;
+ ctx.stroke();
+
+ // Face
+ [-1,1].forEach(side=>{
+  ctx.beginPath();
+  ctx.arc(x+12*side*s,y-5*s,3*s,0,Math.PI*2);
+  ctx.fillStyle="#21160f";
+  ctx.fill();
+ });
+
+ ctx.beginPath();
+ ctx.arc(x,y+13*s,9*s,.15,Math.PI-.15);
+ ctx.strokeStyle="#70482a";
+ ctx.lineWidth=1.5*s;
+ ctx.stroke();
+}
+
+// -----------------------------------------------------
+// STRING MECHANICS
+// -----------------------------------------------------
+
+function limbGeometry(d){
+ const x=puppet.x;
+ const s=d.s;
+
+ const shoulderL={x:x-40*s,y:d.shoulderY};
+ const shoulderR={x:x+40*s,y:d.shoulderY};
+
+ const hipL={x:x-21*s,y:d.hipY};
+ const hipR={x:x+21*s,y:d.hipY};
+
+ const armEndL=pointFromAngle(
+  shoulderL,105*s,puppet.armL.angle
+ );
+ const armEndR=pointFromAngle(
+  shoulderR,105*s,puppet.armR.angle
+ );
+ const legEndL=pointFromAngle(
+  hipL,125*s,puppet.legL.angle
+ );
+ const legEndR=pointFromAngle(
+  hipR,125*s,puppet.legR.angle
+ );
+
+ return{
+  shoulderL,shoulderR,hipL,hipR,
+  armEndL,armEndR,legEndL,legEndR
+ };
+}
+
+function distance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function tensionForce(anchor,end,restLength){
+ const dx=anchor.x-end.x;
+ const dy=anchor.y-end.y;
+
+ const len=Math.hypot(dx,dy);
+
+ // A string cannot push.
+ if(len<=restLength)return{x:0,y:0,tension:0};
+
+ const stretch=len-restLength;
+ const force=clamp(stretch*mechanics.stiffness,0,
+                   mechanics.maxForce);
+
+ return{
+  x:dx/len*force,
+  y:dy/len*force,
+  tension:force
+ };
+}
+
+function torqueAt(origin,end,force){
+ const rx=end.x-origin.x;
+ const ry=end.y-origin.y;
+
+ return rx*force.y-ry*force.x;
+}
+
+function integrateLimb(limb,torque,dt){
+ const gravity=-mechanics.gravity*Math.sin(limb.angle);
+
+ const acceleration=
+  torque*.0009+gravity*.12-limb.velocity*mechanics.damping*.12;
+
+ limb.velocity+=acceleration*dt;
+ limb.angle+=limb.velocity*dt;
+
+ limb.angle=clamp(limb.angle,-1.5,1.5);
+}
+
+function simulate(dt,d){
+ const g=limbGeometry(d);
+
+ const leftRod=rodEndpoints(controls[0]);
+ const rightRod=rodEndpoints(controls[1]);
+
+ if(!calibrated||!leftRod||!rightRod)return;
+
+ // Left control stick: its two ends connect to
+ // left arm and left leg.
+
+ const armForceL=tensionForce(
+  leftRod.a,g.armEndL,puppet.armL.restLength
+ );
+
+ const legForceL=tensionForce(
+  leftRod.b,g.legEndL,puppet.legL.restLength
+ );
+
+ // Right control stick: right arm and right leg.
+
+ const armForceR=tensionForce(
+  rightRod.a,g.armEndR,puppet.armR.restLength
+ );
+
+ const legForceR=tensionForce(
+  rightRod.b,g.legEndR,puppet.legR.restLength
+ );
+
+ integrateLimb(
+  puppet.armL,
+  torqueAt(g.shoulderL,g.armEndL,armForceL),
+  dt
+ );
+
+ integrateLimb(
+  puppet.armR,
+  torqueAt(g.shoulderR,g.armEndR,armForceR),
+  dt
+ );
+
+ integrateLimb(
+  puppet.legL,
+  torqueAt(g.hipL,g.legEndL,legForceL),
+  dt
+ );
+
+ integrateLimb(
+  puppet.legR,
+  torqueAt(g.hipR,g.legEndR,legForceR),
+  dt
+ );
+
+ puppet.bodyBob=lerp(
+  puppet.bodyBob,
+  (armForceL.tension+armForceR.tension)*.025,
+  .08
+ );
+
+}
+
+// -----------------------------------------------------
+// DRAW STRINGS
+// -----------------------------------------------------
+
+function drawString(anchor,target,color,taut){
+ ctx.save();
+
+ ctx.beginPath();
+ ctx.moveTo(anchor.x,anchor.y);
+
+ const sag=taut?0:15;
+
+ ctx.quadraticCurveTo(
+  (anchor.x+target.x)/2,
+  (anchor.y+target.y)/2+sag,
+  target.x,target.y
+ );
+
+ ctx.strokeStyle=color;
+ ctx.lineWidth=2;
+ ctx.globalAlpha=taut?.95:.6;
+ ctx.stroke();
+
+ ctx.restore();
+}
+
+function drawSuspension(d){
+ const x=puppet.x;
+ const y=d.headY;
+
+ ctx.beginPath();
+ ctx.moveTo(x,d.top);
+ ctx.lineTo(x,y-39*d.s);
+ ctx.strokeStyle="#e5d2a6";
+ ctx.lineWidth=2;
+ ctx.stroke();
+
+ // Ceiling attachment
+ joint({x,y:d.top},5*d.s);
+}
+
+// -----------------------------------------------------
+// DRAW PUPPET
+// -----------------------------------------------------
+
+function drawPuppet(d){
+ const g=limbGeometry(d);
+ const s=d.s;
+ const bob=puppet.bodyBob;
+
+ const leftRod=rodEndpoints(controls[0]);
+ const rightRod=rodEndpoints(controls[1]);
+
+ // Suspension string
+ drawSuspension(d);
+
+ // Strings from wooden controls to puppet.
+ if(leftRod){
+  drawString(leftRod.a,g.armEndL,"#78b9e8",
+    distance(leftRod.a,g.armEndL)>puppet.armL.restLength);
+  drawString(leftRod.b,g.legEndL,"#78b9e8",
+    distance(leftRod.b,g.legEndL)>puppet.legL.restLength);
+ }
+
+ if(rightRod){
+  drawString(rightRod.a,g.armEndR,"#e6b16a",
+    distance(rightRod.a,g.armEndR)>puppet.armR.restLength);
+  drawString(rightRod.b,g.legEndR,"#e6b16a",
+    distance(rightRod.b,g.legEndR)>puppet.legR.restLength);
+ }
+
+ // Legs
+ drawLimb(g.hipL,g.legEndL,19*s,"#b77e43");
+ drawLimb(g.hipR,g.legEndR,19*s,"#b77e43");
+
+ const footL={x:g.legEndL.x-10*s,y:g.legEndL.y+12*s};
+ const footR={x:g.legEndR.x+10*s,y:g.legEndR.y+12*s};
+
+ drawLimb(g.legEndL,footL,13*s,"#75492a");
+ drawLimb(g.legEndR,footR,13*s,"#75492a");
+
+ // Arms
+ drawLimb(g.shoulderL,g.armEndL,16*s,"#c18a4e");
+ drawLimb(g.shoulderR,g.armEndR,16*s,"#c18a4e");
+
+ // Hands
+ joint(g.armEndL,7*s);
+ joint(g.armEndR,7*s);
+
+ // Torso
+ ctx.beginPath();
+ ctx.ellipse(
+  puppet.x,
+  d.shoulderY+92*s+bob,
+  45*s,70*s,0,0,Math.PI*2
+ );
+ ctx.fillStyle="#82522e";
+ ctx.fill();
+
+ ctx.strokeStyle="#d1a36b";
+ ctx.lineWidth=3*s;
+ ctx.stroke();
+
+ // Chest line
+ ctx.beginPath();
+ ctx.moveTo(puppet.x,d.shoulderY+35*s+bob);
+ ctx.lineTo(puppet.x,d.shoulderY+145*s+bob);
+ ctx.strokeStyle="#d7b27f";
+ ctx.lineWidth=2*s;
+ ctx.stroke();
+
+ // Head
+ drawHead(puppet.x,d.headY+bob,s);
+
+ // Joints
+ [
+  g.shoulderL,g.shoulderR,
+  g.hipL,g.hipR,
+  g.armEndL,g.armEndR,
+  g.legEndL,g.legEndR
+ ].forEach(p=>joint(p,7*s));
+
+ // Suspension body attachment
+ joint({x:puppet.x,y:d.headY-39*s},5*s);
+}
+
+// -----------------------------------------------------
+// STAGE
+// -----------------------------------------------------
+
+function background(d){
+ ctx.fillStyle="#151e29";
+ ctx.fillRect(0,0,W,H);
+
+ const gradient=ctx.createLinearGradient(0,0,0,H);
+ gradient.addColorStop(0,"#1d2a38");
+ gradient.addColorStop(1,"#111820");
+
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,W,H);
+
+ // Theatre floor
+ ctx.fillStyle="#272b31";
+ ctx.fillRect(0,d.floor,W,H-d.floor);
+
+ ctx.strokeStyle="#536071";
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.moveTo(0,d.floor);
+ ctx.lineTo(W,d.floor);
+ ctx.stroke();
+
+ // Stage labels
+ ctx.textAlign="center";
+ ctx.fillStyle="#a6b3c3";
+ ctx.font="11px Arial";
+ ctx.fillText("TWO-HANDED MARIONETTE CONTROL",W/2,27);
+
+ // Control labels
+ ctx.fillStyle="#78b9e8";
+ ctx.fillText("LEFT CONTROL",W*.20,55);
+
+ ctx.fillStyle="#e6b16a";
+ ctx.fillText("RIGHT CONTROL",W*.80,55);
+}
+
+// -----------------------------------------------------
+// RENDER
+// -----------------------------------------------------
+
+function render(time){
+ requestAnimationFrame(render);
+
+ const dt=Math.min((time-previousTime)/1000||.016,.033);
+ previousTime=time;
+
+ const d=dimensions();
+
+ background(d);
+
+ // Mechanical physics
+ simulate(dt,d);
+
+ // Puppet
+ drawPuppet(d);
+
+ // Wooden sticks
+ drawRod(controls[0],"#78b9e8","LEFT STICK");
+ drawRod(controls[1],"#e6b16a","RIGHT STICK");
+
+ // Live hand landmarks on the main stage
+ trackedHands.forEach(hand=>{
+  hand.landmarks.forEach((p,i)=>{
+   const x=(1-p.x)*W;
+   const y=p.y*H;
+
+   ctx.beginPath();
+   ctx.arc(x,y,2.5,0,Math.PI*2);
+   ctx.fillStyle="#b5e6cf";
+   ctx.fill();
+  });
+ });
+
+ // Calibration indicator
+ ctx.font="11px Arial";
+ ctx.textAlign="center";
+ ctx.fillStyle=calibrated?"#7dd9a9":"#d5b16c";
+
+ ctx.fillText(
+  calibrated?"STRING LENGTHS CALIBRATED":
+  "WAITING FOR STRING CALIBRATION",
+  W/2,H-18
+ );
+}
+
+// -----------------------------------------------------
+// CALIBRATION
+// -----------------------------------------------------
+
+calibrateButton.addEventListener("click",()=>{
+ if(!controls[0].valid||!controls[1].valid)return;
+
+ const d=dimensions();
+ const g=limbGeometry(d);
+
+ const left=rodEndpoints(controls[0]);
+ const right=rodEndpoints(controls[1]);
+
+ if(!left||!right)return;
+
+ // Establish initial natural string lengths.
+ // A little slack allows the limbs to rest naturally.
+
+ puppet.armL.restLength=
+  distance(left.a,g.armEndL)+mechanics.slack;
+
+ puppet.legL.restLength=
+  distance(left.b,g.legEndL)+mechanics.slack;
+
+ puppet.armR.restLength=
+  distance(right.a,g.armEndR)+mechanics.slack;
+
+ puppet.legR.restLength=
+  distance(right.b,g.legEndR)+mechanics.slack;
+
+ calibrated=true;
+
+ status.textContent=
+  "Calibration complete · Four limb strings connected.";
+
+});
+
+// -----------------------------------------------------
+// CAMERA
+// -----------------------------------------------------
+
+async function activateCamera(){
  startButton.disabled=true;
- statusText.textContent="Requesting camera permission...";
+ status.textContent="Requesting camera access...";
 
  try{
   tracker=new Hands({
@@ -643,48 +871,37 @@ async function activate(){
   tracker.setOptions({
    maxNumHands:2,
    modelComplexity:1,
-   minDetectionConfidence:.65,
-   minTrackingConfidence:.6
+   minDetectionConfidence:.7,
+   minTrackingConfidence:.65
   });
 
   tracker.onResults(onResults);
 
-  const stream=await navigator.mediaDevices.getUserMedia({
-   video:{
-    facingMode:"user",
-    width:{ideal:1280},
-    height:{ideal:720}
+  camera=new Camera(video,{
+   onFrame:async()=>{
+    if(active)await tracker.send({image:video});
    },
-   audio:false
+   width:1280,
+   height:720
   });
 
-  video.srcObject=stream;
-  await video.play();
+  await camera.start();
 
   active=true;
   startButton.textContent="CAMERA ACTIVE";
-  statusText.textContent="Camera running · Show both hands";
+  status.textContent="Show both hands above the puppet.";
 
-  async function processFrame(){
-   if(!active)return;
-
-   if(video.readyState>=2){
-    await tracker.send({image:video});
-   }
-
-   requestAnimationFrame(processFrame);
-  }
-
-  processFrame();
-
- }catch(error){
-  console.error(error);
-  statusText.textContent="Camera error: "+error.message;
+ }catch(err){
+  console.error(err);
+  status.textContent="Camera error: "+err.message;
   startButton.disabled=false;
  }
 }
 
-startButton.addEventListener("click",activate);
+startButton.addEventListener("click",activateCamera);
+
+requestAnimationFrame(render);
+
 </script>
 </body>
 </html>
