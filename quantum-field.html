@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUANTUM FIELD — Interactive Visual Instrument</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html,body {
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#02030c;
+ font-family:Arial,sans-serif;
+}
+
+canvas {
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ display:block;
+}
+
+#video { display:none; }
+
+#interface {
+ position:fixed;
+ z-index:5;
+ inset:0;
+ pointer-events:none;
+ color:white;
+}
+
+#title {
+ position:absolute;
+ top:25px;
+ left:30px;
+ font-size:12px;
+ letter-spacing:5px;
+ opacity:.7;
+}
+
+#subtitle {
+ position:absolute;
+ top:48px;
+ left:30px;
+ font-size:9px;
+ letter-spacing:3px;
+ opacity:.35;
+}
+
+#status {
+ position:absolute;
+ bottom:25px;
+ left:30px;
+ font-size:10px;
+ letter-spacing:2px;
+ opacity:.6;
+}
+
+#controls {
+ position:absolute;
+ right:25px;
+ top:22px;
+ display:flex;
+ gap:8px;
+ pointer-events:auto;
+}
+
+button {
+ background:rgba(15,20,45,.55);
+ border:1px solid rgba(160,190,255,.3);
+ color:white;
+ padding:11px 15px;
+ font-size:9px;
+ letter-spacing:2px;
+ cursor:pointer;
+ backdrop-filter:blur(8px);
+}
+
+button:hover {
+ background:rgba(80,100,180,.4);
+}
+
+#hint {
+ position:absolute;
+ bottom:25px;
+ right:30px;
+ font-size:9px;
+ letter-spacing:2px;
+ opacity:.4;
+ text-align:right;
+}
+
+#camera {
+ display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="field"></canvas>
+<video id="video" playsinline></video>
+
+<div id="interface">
+
+ <div id="title">QUANTUM FIELD</div>
+ <div id="subtitle">AN INTERACTIVE FIELD EXPERIMENT</div>
+
+ <div id="controls">
+  <button id="activate">ACTIVATE HANDS</button>
+  <button id="fullscreen">FULLSCREEN</button>
+ </div>
+
+ <div id="status">FIELD INITIALIZED · MOUSE MODE</div>
+
+ <div id="hint">
+  MOVE BOTH HANDS<br>
+  DISTURB THE FIELD
+ </div>
+
+</div>
+
+<script>
+
+// ====================================================
+// QUANTUM FIELD
+// Interactive hand-tracking visual instrument
+// ====================================================
+
+const canvas=document.getElementById("field");
+const ctx=canvas.getContext("2d");
+const video=document.getElementById("video");
+
+const status=document.getElementById("status");
+
+let W,H,DPR;
+let time=0;
+let tracker,camera;
+let handActive=false;
+let detectedHands=[];
+
+const mouse={x:.5,y:.5,active:false};
+
+const smooth={
+ left:{x:.28,y:.48,vx:0,vy:0},
+ right:{x:.72,y:.48,vx:0,vy:0}
+};
+
+const field={
+ energy:0,
+ spread:1,
+ rotation:0,
+ hue:205,
+ pulse:0
+};
+
+const settings={
+ particles:950,
+ waveCount:9,
+ symmetry:8,
+ speed:1,
+ intensity:1
+};
+
+function resize(){
+ W=innerWidth;
+ H=innerHeight;
+ DPR=Math.min(devicePixelRatio||1,2);
+
+ canvas.width=W*DPR;
+ canvas.height=H*DPR;
+
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+
+addEventListener("resize",resize);
+resize();
+
+// ====================================================
+// MATH
+// ====================================================
+
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+function smoothPoint(target,source,amount){
+ target.x=lerp(target.x,source.x,amount);
+ target.y=lerp(target.y,source.y,amount);
+}
+
+function distance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+// ====================================================
+// HAND TRACKING
+// No landmarks will be rendered.
+// Only palm position and movement are used.
+// ====================================================
+
+function palmPosition(lm){
+ const ids=[0,5,9,13,17];
+
+ let x=0,y=0;
+
+ ids.forEach(i=>{
+  x+=lm[i].x;
+  y+=lm[i].y;
+ });
+
+ return {
+  x:1-x/ids.length,
+  y:y/ids.length
+ };
+}
+
+function onResults(results){
+
+ detectedHands=[];
+
+ if(results.multiHandLandmarks){
+  results.multiHandLandmarks.forEach(lm=>{
+   detectedHands.push(palmPosition(lm));
+  });
+ }
+
+ // Use MediaPipe handedness to distinguish hands.
+ const handedness=results.multiHandedness||[];
+
+ let left=null;
+ let right=null;
+
+ detectedHands.forEach((p,i)=>{
+  const label=handedness[i]?.label;
+
+  if(label==="Left") left=p;
+  if(label==="Right") right=p;
+ });
+
+ // Mirror camera presentation.
+ // MediaPipe handedness labels can vary with selfie conventions.
+ // Fall back to horizontal position if classification is absent.
+
+ if(detectedHands.length===2 && (!left||!right)){
+  const sorted=[...detectedHands].sort((a,b)=>a.x-b.x);
+  left=sorted[0];
+  right=sorted[1];
+ }
+
+ if(left){
+  smoothPoint(smooth.left,left,.30);
+ }
+
+ if(right){
+  smoothPoint(smooth.right,right,.30);
+ }
+
+ if(detectedHands.length===2){
+  status.textContent="TWO HANDS DETECTED · FIELD ACTIVE";
+ }else if(detectedHands.length===1){
+  status.textContent="ONE HAND DETECTED · FIELD ACTIVE";
+ }else{
+  status.textContent="SEARCHING FOR HANDS";
+ }
+}
+
+// ====================================================
+// CAMERA
+// ====================================================
+
+async function activate(){
+
+ document.getElementById("activate").disabled=true;
+ status.textContent="INITIALIZING CAMERA...";
+
+ try{
+
+  tracker=new Hands({
+   locateFile:file=>
+   `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+  });
+
+  tracker.setOptions({
+   maxNumHands:2,
+   modelComplexity:1,
+   minDetectionConfidence:.65,
+   minTrackingConfidence:.65
+  });
+
+  tracker.onResults(onResults);
+
+  camera=new Camera(video,{
+   onFrame:async()=>{
+    if(handActive){
+     await tracker.send({image:video});
+    }
+   },
+   width:1280,
+   height:720
+  });
+
+  await camera.start();
+
+  handActive=true;
+
+  document.getElementById("activate").textContent="HANDS ACTIVE";
+  status.textContent="CAMERA ACTIVE · MOVE YOUR HANDS";
+
+ }catch(e){
+
+  console.error(e);
+  status.textContent="CAMERA ERROR · USE MOUSE MODE";
+  document.getElementById("activate").disabled=false;
+
+ }
+}
+
+document.getElementById("activate").onclick=activate;
+
+document.getElementById("fullscreen").onclick=()=>{
+ if(!document.fullscreenElement){
+  document.documentElement.requestFullscreen();
+ }else{
+  document.exitFullscreen();
+ }
+};
+
+// ====================================================
+// MOUSE FALLBACK
+// ====================================================
+
+addEventListener("pointermove",e=>{
+ if(handActive && detectedHands.length>0)return;
+
+ mouse.x=e.clientX/W;
+ mouse.y=e.clientY/H;
+ mouse.active=true;
+
+ smoothPoint(smooth.left,{
+  x:mouse.x,
+  y:mouse.y
+ },.12);
+
+ smoothPoint(smooth.right,{
+  x:1-mouse.x,
+  y:mouse.y
+ },.12);
+});
+
+// ====================================================
+// BACKGROUND FIELD
+// ====================================================
+
+function drawBackground(){
+
+ ctx.fillStyle="rgba(2,3,12,0.20)";
+ ctx.fillRect(0,0,W,H);
+
+ const glow=ctx.createRadialGradient(
+  W/2,H/2,0,
+  W/2,H/2,Math.max(W,H)*.65
+ );
+
+ glow.addColorStop(0,"rgba(13,17,53,.17)");
+ glow.addColorStop(1,"rgba(0,0,0,.08)");
+
+ ctx.fillStyle=glow;
+ ctx.fillRect(0,0,W,H);
+}
+
+// ====================================================
+// FIELD PARAMETERS FROM HANDS
+// ====================================================
+
+function calculateField(){
+
+ const L=smooth.left;
+ const R=smooth.right;
+
+ const separation=distance(L,R);
+
+ const movement=
+  Math.abs(L.vx)+Math.abs(L.vy)+
+  Math.abs(R.vx)+Math.abs(R.vy);
+
+ const targetEnergy=clamp(movement*2.2,0,1);
+
+ field.energy=lerp(field.energy,targetEnergy,.06);
+
+ field.spread=lerp(
+  field.spread,
+  .7+separation*2.2,
+  .045
+ );
+
+ field.rotation=lerp(
+  field.rotation,
+  Math.atan2(R.y-L.y,R.x-L.x),
+  .035
+ );
+
+ field.hue=205+
+  Math.sin(time*.18)*35+
+  field.energy*95;
+
+ field.pulse=lerp(
+  field.pulse,
+  separation,
+  .04
+ );
+
+}
+
+function clamp(v,a,b){
+ return Math.max(a,Math.min(b,v));
+}
+
+// ====================================================
+// SYMMETRIC FIELD COORDINATES
+// ====================================================
+
+function transform(x,y,angle){
+
+ const cx=W/2;
+ const cy=H/2;
+
+ const dx=x-cx;
+ const dy=y-cy;
+
+ const a=angle;
+
+ return{
+  x:cx+dx*Math.cos(a)-dy*Math.sin(a),
+  y:cy+dx*Math.sin(a)+dy*Math.cos(a)
+ };
+}
+
+// ====================================================
+// QUANTUM INTERFERENCE WAVES
+// ====================================================
+
+function drawWaves(){
+
+ const cx=W/2;
+ const cy=H/2;
+
+ const L={x:smooth.left.x*W,y:smooth.left.y*H};
+ const R={x:smooth.right.x*W,y:smooth.right.y*H};
+
+ for(let layer=0;layer<settings.waveCount;layer++){
+
+  ctx.beginPath();
+
+  const hue=(field.hue+layer*13)%360;
+
+  for(let i=0;i<=220;i++){
+
+   const angle=i/220*Math.PI*2;
+
+   const dx=Math.cos(angle);
+   const dy=Math.sin(angle);
+
+   const leftDist=Math.hypot(cx-L.x,cy-L.y);
+   const rightDist=Math.hypot(cx-R.x,cy-R.y);
+
+   const influence=
+    Math.sin(angle*settings.symmetry+time*.8+layer*.4)*
+    (25+field.energy*65);
+
+   const interference=
+    Math.sin(
+     (leftDist-rightDist)*.014+
+     angle*8-time*1.3
+    )*32;
+
+   const radius=
+    Math.min(W,H)*(.09+layer*.065)*
+    field.spread+
+    influence+
+    interference+
+    Math.sin(time*.6+layer)*12;
+
+   const x=cx+dx*radius;
+   const y=cy+dy*radius;
+
+   if(i===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
+
+  }
+
+  ctx.closePath();
+
+  ctx.strokeStyle=`hsla(${hue},95%,65%,${.10+field.energy*.17})`;
+  ctx.lineWidth=1.2+field.energy;
+  ctx.shadowBlur=18;
+  ctx.shadowColor=`hsla(${hue},100%,65%,.5)`;
+  ctx.stroke();
+
+ }
+
+ ctx.shadowBlur=0;
+}
+
+// ====================================================
+// RADIAL SYMMETRY
+// ====================================================
+
+function drawSymmetry(){
+
+ const cx=W/2;
+ const cy=H/2;
+
+ const L={x:smooth.left.x*W,y:smooth.left.y*H};
+ const R={x:smooth.right.x*W,y:smooth.right.y*H};
+
+ const midpoint={
+  x:(L.x+R.x)/2,
+  y:(L.y+R.y)/2
+ };
+
+ const separation=distance(L,R);
+
+ const arms=12;
+
+ for(let i=0;i<arms;i++){
+
+  const angle=i*Math.PI*2/arms+field.rotation*.2;
+
+  const dx=Math.cos(angle);
+  const dy=Math.sin(angle);
+
+  ctx.beginPath();
+
+  for(let j=0;j<=100;j++){
+
+   const t=j/100;
+
+   const r=t*Math.min(W,H)*.48;
+
+   const distortion=
+    Math.sin(t*18-time*1.2+i)*24+
+    Math.sin(t*31+time*.7)*12+
+    field.energy*35*Math.sin(t*8-time);
+
+   const x=midpoint.x+
+    dx*(r+distortion);
+
+   const y=midpoint.y+
+    dy*(r+distortion);
+
+   if(j===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
+
+  }
+
+  ctx.strokeStyle=
+   `hsla(${(field.hue+i*9)%360},100%,65%,${.10+field.energy*.15})`;
+
+  ctx.lineWidth=1.1;
+  ctx.stroke();
+ }
+
+}
+
+// ====================================================
+// PARTICLE FIELD
+// ====================================================
+
+const particles=[];
+
+for(let i=0;i<settings.particles;i++){
+
+ particles.push({
+  angle:Math.random()*Math.PI*2,
+  radius:Math.random(),
+  speed:.1+Math.random()*.7,
+  size:.4+Math.random()*1.8,
+  phase:Math.random()*Math.PI*2
+ });
+
+}
+
+function drawParticles(){
+
+ const cx=W/2;
+ const cy=H/2;
+
+ const L={x:smooth.left.x*W,y:smooth.left.y*H};
+ const R={x:smooth.right.x*W,y:smooth.right.y*H};
+
+ for(const p of particles){
+
+  p.angle+=.0009*p.speed*(1+field.energy*3);
+
+  const angle=p.angle+
+   Math.sin(time*.2+p.phase)*.08;
+
+  const r=p.radius*Math.min(W,H)*.58*field.spread;
+
+  let x=cx+Math.cos(angle)*r;
+  let y=cy+Math.sin(angle)*r;
+
+  // Symmetric disturbances from both hands.
+  const dL=Math.hypot(x-L.x,y-L.y);
+  const dR=Math.hypot(x-R.x,y-R.y);
+
+  const influenceL=Math.exp(-dL/170);
+  const influenceR=Math.exp(-dR/170);
+
+  const disturbance=
+   (influenceL+influenceR)*
+   (12+field.energy*65);
+
+  x+=Math.cos(angle*5+time)*disturbance;
+  y+=Math.sin(angle*5+time)*disturbance;
+
+  // Mirrored particle rendering.
+  const alpha=.18+
+   .45*Math.sin(time+p.phase)*.5+
+   field.energy*.35;
+
+  ctx.fillStyle=
+   `hsla(${(field.hue+p.phase*25)%360},100%,75%,${clamp(alpha,.05,.9)})`;
+
+  ctx.beginPath();
+  ctx.arc(x,y,p.size,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(2*cx-x,y,p.size*.85,0,Math.PI*2);
+  ctx.fill();
+
+ }
+
+}
+
+// ====================================================
+// ENERGY DISTURBANCE CENTRES
+// ====================================================
+
+function drawDisturbance(point,color){
+
+ const x=point.x*W;
+ const y=point.y*H;
+
+ const radius=80+field.energy*140+
+  Math.sin(time*2)*12;
+
+ const g=ctx.createRadialGradient(
+  x,y,0,x,y,radius
+ );
+
+ g.addColorStop(0,color);
+ g.addColorStop(.4,"rgba(90,80,255,.08)");
+ g.addColorStop(1,"rgba(0,0,0,0)");
+
+ ctx.fillStyle=g;
+
+ ctx.beginPath();
+ ctx.arc(x,y,radius,0,Math.PI*2);
+ ctx.fill();
+
+}
+
+// ====================================================
+// CENTRAL QUANTUM CORE
+// ====================================================
+
+function drawCore(){
+
+ const cx=W/2;
+ const cy=H/2;
+
+ const radius=35+field.energy*35+
+  Math.sin(time*2)*9;
+
+ const g=ctx.createRadialGradient(
+  cx,cy,0,cx,cy,radius*4
+ );
+
+ g.addColorStop(0,"rgba(230,245,255,.8)");
+ g.addColorStop(.15,"rgba(90,180,255,.3)");
+ g.addColorStop(.5,"rgba(130,60,255,.08)");
+ g.addColorStop(1,"rgba(0,0,0,0)");
+
+ ctx.fillStyle=g;
+
+ ctx.beginPath();
+ ctx.arc(cx,cy,radius*4,0,Math.PI*2);
+ ctx.fill();
+
+ for(let i=0;i<5;i++){
+
+  ctx.beginPath();
+
+  ctx.ellipse(
+   cx,cy,
+   radius*(1+i*.55),
+   radius*(.45+i*.25),
+   time*.2+i*.5,
+   0,Math.PI*2
+  );
+
+  ctx.strokeStyle=
+   `hsla(${(field.hue+i*30)%360},100%,75%,.25)`;
+
+  ctx.lineWidth=1;
+  ctx.stroke();
+
+ }
+
+}
+
+// ====================================================
+// FRAME LOOP
+// ====================================================
+
+let previous=performance.now();
+
+function animate(now){
+
+ requestAnimationFrame(animate);
+
+ const dt=Math.min((now-previous)/1000,.05);
+ previous=now;
+
+ time+=dt*settings.speed;
+
+ // Derive velocity from filtered hand positions.
+ const oldL={x:smooth.left.x,y:smooth.left.y};
+ const oldR={x:smooth.right.x,y:smooth.right.y};
+
+ // Velocity is estimated through actual hand changes.
+ // Smoothed again to reduce tracking noise.
+
+ if(handActive && detectedHands.length===0){
+  smooth.left.vx*=.92;
+  smooth.left.vy*=.92;
+  smooth.right.vx*=.92;
+  smooth.right.vy*=.92;
+ }
+
+ calculateField();
+
+ drawBackground();
+
+ drawDisturbance(
+  smooth.left,
+  "rgba(40,150,255,.13)"
+ );
+
+ drawDisturbance(
+  smooth.right,
+  "rgba(210,55,255,.13)"
+ );
+
+ drawWaves();
+ drawSymmetry();
+ drawParticles();
+ drawCore();
+
+}
+
+// Track hand velocity using MediaPipe updates.
+let previousHands={
+ left:{x:.28,y:.48},
+ right:{x:.72,y:.48}
+};
+
+const originalOnResults=onResults;
+
+// Replace callback with velocity-aware wrapper.
+function velocityUpdate(){
+
+ const L=smooth.left;
+ const R=smooth.right;
+
+ L.vx=lerp(L.vx,(L.x-previousHands.left.x)*60,.35);
+ L.vy=lerp(L.vy,(L.y-previousHands.left.y)*60,.35);
+
+ R.vx=lerp(R.vx,(R.x-previousHands.right.x)*60,.35);
+ R.vy=lerp(R.vy,(R.y-previousHands.right.y)*60,.35);
+
+ previousHands.left={x:L.x,y:L.y};
+ previousHands.right={x:R.x,y:R.y};
+
+}
+
+const oldResults=onResults;
+
+onResults=function(results){
+ oldResults(results);
+ velocityUpdate();
+};
+
+requestAnimationFrame(animate);
+
+</script>
+</body>
+</html>
