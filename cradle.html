@@ -311,6 +311,18 @@ let handLoopRunning = false;
 
 let pinchDistance = 0;
 let detectedHand = false;
+let lostHandFrames = 0;
+const SMOOTHING = 0.28;
+const PINCH_START = 0.055;
+const PINCH_END = 0.095;
+
+function smoothPoint(previous, next) {
+  if (!previous) return next;
+  return {
+    x: previous.x + (next.x - previous.x) * SMOOTHING,
+    y: previous.y + (next.y - previous.y) * SMOOTHING
+  };
+}
 
 
 // ==========================================
@@ -537,153 +549,25 @@ function draw() {
   ctx.stroke();
 
 
-  // ========================================
-  // HAND TRACKING VISUALISATION
-  // ========================================
-
+  // Minimal hand visualisation: only the thumb and index fingertips.
   if (handEnabled) {
-
-    // Tracking status
-
-    ctx.fillStyle = detectedHand
-      ? "#35ef91"
-      : "#ffad42";
-
+    ctx.fillStyle = detectedHand ? "#35ef91" : "#ffad42";
     ctx.font = "bold 16px Arial";
-
-    ctx.fillText(
-      detectedHand ? "HAND DETECTED" : "SEARCHING FOR HAND...",
-      25,
-      35
-    );
-
+    ctx.fillText(detectedHand ? "HAND DETECTED" : "SHOW YOUR HAND", 25, 35);
   }
 
-
-  if (handPoint && detectedHand) {
-
-    // Line connecting thumb and index
-
-    if (thumbPoint) {
-
-      ctx.beginPath();
-
-      ctx.moveTo(
-        handPoint.x,
-        handPoint.y
-      );
-
-      ctx.lineTo(
-        thumbPoint.x,
-        thumbPoint.y
-      );
-
-      ctx.strokeStyle = handPinching
-        ? "#35ef91"
-        : "#70a8ff";
-
-      ctx.lineWidth = 4;
-
-      ctx.stroke();
-
-    }
-
-
-    // Thumb point
-
-    if (thumbPoint) {
-
-      ctx.beginPath();
-
-      ctx.arc(
-        thumbPoint.x,
-        thumbPoint.y,
-        10,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fillStyle = "#ffad42";
-
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
-
-      ctx.stroke();
-
-    }
-
-
-    // Index fingertip
-
+  if (handPoint && thumbPoint && detectedHand) {
+    // Two steady fingertip markers; no skeleton, trails or extra cursor rings.
     ctx.beginPath();
-
-    ctx.arc(
-      handPoint.x,
-      handPoint.y,
-      10,
-      0,
-      Math.PI * 2
-    );
-
+    ctx.arc(handPoint.x, handPoint.y, 8, 0, Math.PI * 2);
     ctx.fillStyle = "#35ef91";
-
     ctx.fill();
 
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-
-    ctx.stroke();
-
-
-    // Cursor ring
-
     ctx.beginPath();
-
-    ctx.arc(
-      handPoint.x,
-      handPoint.y,
-      23,
-      0,
-      Math.PI * 2
-    );
-
-    ctx.strokeStyle = "#35ef91";
-    ctx.lineWidth = 2;
-
-    ctx.stroke();
-
-
-    // Label
-
-    ctx.font = "bold 15px Arial";
-
-    ctx.fillStyle = "#ffffff";
-
-    ctx.fillText(
-      handPinching
-        ? "PINCH DETECTED"
-        : "INDEX FINGER",
-      Math.min(handPoint.x + 20, canvas.width - 190),
-      Math.max(25, handPoint.y - 25)
-    );
-
-
-    // Finger distance
-
-    ctx.font = "13px Arial";
-
-    ctx.fillStyle = "#ffffff";
-
-    ctx.fillText(
-      "Distance: " + pinchDistance.toFixed(3),
-      25,
-      60
-    );
-
+    ctx.arc(thumbPoint.x, thumbPoint.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffad42";
+    ctx.fill();
   }
-
 }
 
 
@@ -1188,6 +1072,7 @@ function stopCamera() {
   handBall = -1;
 
   detectedHand = false;
+  lostHandFrames = 0;
 
   handPoint = null;
 
@@ -1275,9 +1160,10 @@ function handLoop() {
         );
 
 
-        // Pinch threshold
-
-        const pinching = pinchDistance < 0.075;
+        // Hysteresis prevents rapid grab/release flicker near the threshold.
+        const pinching = handPinching
+          ? pinchDistance < PINCH_END
+          : pinchDistance < PINCH_START;
 
 
         // Convert camera coordinates to canvas coordinates
@@ -1300,13 +1186,11 @@ function handLoop() {
         };
 
 
-        // UPDATE VISUAL POINTS
-
-        handPoint = p;
-
-        thumbPoint = tp;
-
+        // Smooth only the two fingertip positions to reduce visible jitter.
+        handPoint = smoothPoint(handPoint, p);
+        thumbPoint = smoothPoint(thumbPoint, tp);
         detectedHand = true;
+        lostHandFrames = 0;
 
 
         // Grab when pinch begins
@@ -1336,7 +1220,7 @@ function handLoop() {
           handBall >= 0
         ) {
 
-          moveBall(handBall, p);
+          moveBall(handBall, handPoint);
 
         }
 
@@ -1358,24 +1242,18 @@ function handLoop() {
 
 
       } else {
-
-        detectedHand = false;
-
-        handPoint = null;
-
-        thumbPoint = null;
-
-
-        if (handPinching) {
-
-          releaseBall();
-
-          handBall = -1;
-
-          handPinching = false;
-
+        // Ignore a few missed camera frames instead of flickering or releasing.
+        lostHandFrames++;
+        if (lostHandFrames > 8) {
+          detectedHand = false;
+          handPoint = null;
+          thumbPoint = null;
+          if (handPinching) {
+            releaseBall();
+            handBall = -1;
+            handPinching = false;
+          }
         }
-
       }
 
     }
